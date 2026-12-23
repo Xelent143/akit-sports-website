@@ -1,5 +1,5 @@
 // AKIT Sports International website: static pages + a thin bridge to the hosted
-// configurator plugins and inquiry backend (run by Xelent / Ayzelify Sites).
+// configurator plugins and the inquiry backend (provided as a service; settings come from env).
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
@@ -8,8 +8,9 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "site");
 const PORT = Number(process.env.PORT || 8080);
 const ORIGIN = (process.env.SITE_ORIGIN || "https://akitsports.com").replace(/\/$/, "");
-const PLUGIN_HOST = process.env.PLUGIN_HOST || "akt.sialkotb2b.com"; // hosted configurators + inquiry inbox
-const MEDIA_BASE = process.env.MEDIA_BASE || "https://media.sialkotb2b.com/sites/site_aktsports/web";
+const PLUGIN_HOST = process.env.PLUGIN_HOST || ""; // hosted configurators + inquiry inbox (set in Railway)
+if (!/^[a-z0-9.-]+$/i.test(PLUGIN_HOST)) { console.error("PLUGIN_HOST is not set"); process.exit(1); }
+const MEDIA_BASE = (process.env.MEDIA_BASE || "").replace(/\/$/, ""); // fonts + theme images (set in Railway)
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".json": "application/json", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2" };

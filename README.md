@@ -9,12 +9,11 @@ teamwear and accessories. Live at https://akitsports.com.
 - `server.mjs` – a tiny Node server (no dependencies) that serves the pages, the sitemap and robots.txt,
   and connects the site to the hosted services below.
 
-Images, videos and fonts are **not** in Git. They are served from Cloudflare R2
-(`https://media.sialkotb2b.com/sites/site_aktsports/...`) and referenced by URL.
+Images, videos and fonts are **not** in Git. They are served from a media CDN and referenced by URL.
 
 ## Hosted services (plugins)
 
-These run on the Xelent / Ayzelify Sites platform and are managed by Xelent. Their code, 3D models and design
+These are hosted services provided and managed under the plugin agreement. Their code, 3D models and design
 files are not part of this repository; the website only shows them.
 
 | On the website | What it does | Where it runs |
@@ -26,17 +25,17 @@ files are not part of this repository; the website only shows them.
 ## Run it
 
 ```bash
-node server.mjs            # http://localhost:8080
+PLUGIN_HOST=... MEDIA_BASE=... node server.mjs   # http://localhost:8080
 ```
 
-Environment variables (all optional):
+Environment variables:
 
 | Name | Default | Meaning |
 | --- | --- | --- |
 | `PORT` | `8080` | Port to listen on (Railway sets it) |
 | `SITE_ORIGIN` | `https://akitsports.com` | Used in the sitemap and canonical links |
-| `PLUGIN_HOST` | `akt.sialkotb2b.com` | Host of the hosted configurators and inquiry inbox |
-| `MEDIA_BASE` | `https://media.sialkotb2b.com/sites/site_aktsports/web` | Where fonts and theme images live |
+| `PLUGIN_HOST` | required | Host of the hosted configurators and inquiry inbox (given by your plugin provider) |
+| `MEDIA_BASE` | required | Where fonts and theme images live (given by your plugin provider) |
 
 ## Deploy on Railway
 
