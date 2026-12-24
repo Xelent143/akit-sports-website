@@ -94,9 +94,17 @@ createServer(async (req, res) => {
       try { body = await readBody(req, 4_250_000); } catch { return send(res, 400, JSON.stringify({ error: "invalid_request_size" }), { "content-type": "application/json" }); }
       return proxy(req, res, `https://${PLUGIN_HOST}/api/inquiries`, { body });
     }
+    // Visitor statistics beacon: forwarded so the hosted dashboard keeps counting visits.
+    if (path === "/_xv") {
+      if (req.method !== "POST") return send(res, 405, "", { allow: "POST" });
+      let body;
+      try { body = await readBody(req, 16_000); } catch { return send(res, 400, "", {}); }
+      return proxy(req, res, `https://${PLUGIN_HOST}/_xv`, { body });
+    }
     if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, "", { allow: "GET, HEAD" });
 
     // Plugin assets (model thumbnails etc.) come from the plugin host.
+    if (path.startsWith("/images/")) return send(res, 301, "", { location: `https://${PLUGIN_HOST}${path}${url.search}` });
     if (path.startsWith("/api/sites/")) return proxy(req, res, `https://${PLUGIN_HOST}${path.replace(/^\/api\/sites\/[^/]+\//, `/api/sites/${PLUGIN_HOST}/`)}${url.search}`);
     // Fonts and theme images live on Cloudflare R2 (never in Git).
     if (path.startsWith("/assets/app/_vinext_fonts/") || path.startsWith("/tenants/")) {
