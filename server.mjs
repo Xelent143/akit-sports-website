@@ -19,7 +19,7 @@ const SECURITY = { "x-content-type-options": "nosniff", "referrer-policy": "stri
 
 // Pages served by the hosted configurator plugins, shown inside this site's own header and footer.
 const PLUGIN_PAGES = [/^\/catalog(\/[a-z0-9/_-]*)?$/i, /^\/3d-customizer\/[a-z0-9-]+$/i];
-const REDIRECTS = new Map([["/design-studio", "/catalog"], ["/shop", "/catalog"]]);
+const REDIRECTS = new Map([["/design-studio", "/catalog"], ["/products/hockey-sticks/guard-gk50", "/products/hockey-sticks/guard-gk-50"]]);
 
 const frameTemplate = await readFile(join(ROOT, "_plugin-frame.html"), "utf8");
 let sitemapCache = null;
