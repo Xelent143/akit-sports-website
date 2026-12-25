@@ -37,6 +37,18 @@ Environment variables:
 | `PLUGIN_HOST` | required | Host of the hosted configurators and inquiry inbox (given by your plugin provider) |
 | `MEDIA_BASE` | required | Where fonts and theme images live (given by your plugin provider) |
 
+## Putting changes live
+
+1. Edit the files in `site/` and push (or commit on GitHub) to the `main` branch.
+2. Within about 3 minutes the change is live on https://akitsports.com. Nobody needs to approve it.
+3. To see what is live, open https://akitsports.com/version. `commit` is the GitHub commit the site runs.
+   If it still shows the older commit after 10 minutes, the new one did not build: check your last change
+   (for example a broken `server.mjs`), fix it and push again. The site keeps showing the last good version meanwhile.
+4. To undo a change, revert that commit on GitHub (or `git revert <commit>` and push). It goes live the same way.
+
+`deploy-watch.mjs` does step 2: it checks `main` once a minute and asks the host to deploy a new commit.
+Do not remove it, or your pushes will wait until someone deploys them by hand.
+
 ## Deploy on Railway
 
 Create a service from this repository. `railway.json` sets the start command and the `/healthz` health check.

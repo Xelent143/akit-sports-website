@@ -4,8 +4,10 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+import { startDeployWatch } from "./deploy-watch.mjs";
 
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "site");
+const STARTED = new Date().toISOString();
 const PORT = Number(process.env.PORT || 8080);
 const ORIGIN = (process.env.SITE_ORIGIN || "https://akitsports.com").replace(/\/$/, "");
 const PLUGIN_HOST = process.env.PLUGIN_HOST || ""; // hosted configurators + inquiry inbox (set in Railway)
@@ -86,6 +88,7 @@ createServer(async (req, res) => {
   const path = url.pathname;
   try {
     if (path === "/healthz") return send(res, 200, "ok", { "content-type": "text/plain" });
+    if (path === "/version") return send(res, 200, JSON.stringify({ commit: process.env.RAILWAY_GIT_COMMIT_SHA || "unknown", started: STARTED }), { "content-type": "application/json", "cache-control": "no-store" });
 
     // Inquiry form: forwarded to the hosted inquiry backend (emails + inbox).
     if (path === "/api/inquiries") {
@@ -142,4 +145,4 @@ createServer(async (req, res) => {
   } catch {
     return send(res, 500, "Server error", { "content-type": "text/plain" });
   }
-}).listen(PORT, () => console.log(`AKIT site on :${PORT}`));
+}).listen(PORT, () => { console.log(`AKIT site on :${PORT}`); startDeployWatch(); });
