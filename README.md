@@ -44,7 +44,7 @@ Environment variables:
 3. To see what is live, open https://akitsports.com/version. `commit` is the GitHub commit the site runs.
    If it still shows the older commit after 10 minutes, the new one did not build: check your last change
    (for example a broken `server.mjs`), fix it and push again. The site keeps showing the last good version meanwhile.
-4. To undo a change, revert that commit on GitHub (or `git revert <commit>` and push). It goes live the same way.
+4. To undo a change, open the commit on GitHub and revert it (or `git revert <commit>` and push). It goes live the same way.
 
 `deploy-watch.mjs` does step 2: it checks `main` once a minute and asks the host to deploy a new commit.
 Do not remove it, or your pushes will wait until someone deploys them by hand.
