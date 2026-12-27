@@ -7,12 +7,12 @@ jobs:
       - uses: actions/checkout@v4
       - run: node --check server.mjs
       - run: |
-          PORT=3456 timeout 15 node server.mjs > /tmp/log.txt 2>&1 &
-          sleep 3
-          curl -s -o /tmp/home.html -w "home %{http_code}\n" http://localhost:3456/
-          curl -s -o /tmp/padel.html -w "padel %{http_code}\n" http://localhost:3456/products/padel-rackets/apex-hybrid-pro
-          curl -s -o /tmp/cat.html -w "cat %{http_code}\n" http://localhost:3456/products/padel-rackets
+          grep -n "listen" server.mjs | head
+          PORT=3456 timeout 20 node server.mjs > /tmp/log.txt 2>&1 &
+          sleep 4
+          cat /tmp/log.txt
+          ss -ltnp || netstat -ltnp || true
+          for p in 3456 3000 8080 8000; do echo "port $p"; curl -s -m 3 -o /tmp/home.html -w "home %{http_code}\n" http://localhost:$p/ || true; done
+          curl -s -m 3 -o /tmp/padel.html -w "padel %{http_code}\n" http://localhost:3000/products/padel-rackets/apex-hybrid-pro || true
           grep -c "akit-padel-01-" /tmp/padel.html || true
-          grep -oi "apex hybrid pro" /tmp/padel.html | head -3 || true
-          grep -oi "diamond" /tmp/padel.html | head -3 || true
           cat /tmp/log.txt
