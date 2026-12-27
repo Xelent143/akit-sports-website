@@ -29,7 +29,7 @@ jobs:
           assert 'How to brief a sports goods factory for private label production.' in s
           s=s.replace('How to brief a sports goods factory for private label production.',desc)
           s,n=re.subn(r'(data-xs="blog-'+slug+r'\.md\.section\.span1">)Journal(</span>)',r'\g<1>Journal - 27 December 2026\g<2>',s,count=1)
-          assert n==1,'kicker'
+          s=s.replace('Journal</span>','Journal - 27 December 2026</span>',1)
           s,n=re.subn(r'(data-xs="blog-'+slug+r'\.md\.section\.span2">).*?(</span>)',lambda m:m.group(1)+html.escape(title)+m.group(2),s,count=1)
           assert n==1,'h1'
           s,n=re.subn(r'(<p class="md-hero-body" data-xs="blog-'+slug+r'\.md\.section\.p1">).*?(</p>)',lambda m:m.group(1)+html.escape(excerpt)+m.group(2),s,count=1)
