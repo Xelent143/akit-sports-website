@@ -1,0 +1,8 @@
+name: Padel syntax check (temporary)
+on: [push, workflow_dispatch]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check server.mjs
