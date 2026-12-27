@@ -151,7 +151,7 @@ createServer(async (req, res) => {
 const PADEL_VIEWS=[['01-front','front view'],['02-back','back view'],['03-side','side profile view'],['04-detail','carbon face and hole-pattern detail'],['05-infographic','specification infographic'],['06-three-quarter','three-quarter view']];
 const PADEL=[
 {c:'01',o:'apex-diamond-pro',s:'apex-hybrid-pro',n:'Apex Hybrid Pro',cat:'HYBRID RACKETS'},
-{c:'02',o:'vector-03',s:'vector-03',n:'Vector 03',cat:'PADEL RACKETS'},
+{c:'02',o:'vector-03',s:'vector-03',n:'Vector 03',cat:'TEARDROP RACKETS'},
 {c:'03',o:'kerb-01',s:'kerb-01',n:'Kerb 01',cat:'ROUND RACKETS'},
 {c:'04',o:'apex-diamond-lite',s:'apex-hybrid-lite',n:'Apex Hybrid Lite',cat:'HYBRID RACKETS'},
 {c:'05',o:'strike-diamond-18k',s:'strike-hybrid-18k',n:'Strike Hybrid 18K',cat:'HYBRID RACKETS'},
@@ -162,7 +162,7 @@ const PADEL_ALIAS={}; for(const p of PADEL){PADEL_ALIAS['/products/padel-rackets
 const padelImg=(p,v)=>'/assets/products/akit-padel-'+p.c+'-'+v+'.webp';
 const PADEL_CUSTOM='Custom shape; carbon face in 3K, 12K, 18K or 24K; EVA Soft, Medium or Hard core; custom weight and balance; your logo and colours; grip options; wrist strap; cover or bag; private-label packaging; custom mould option available.';
 function padelRename(h){
- const pairs=[['Apex Diamond Pro','Apex Hybrid Pro'],['APEX DIAMOND PRO','APEX HYBRID PRO'],['apex-diamond-pro','apex-hybrid-pro'],['Apex Diamond Lite','Apex Hybrid Lite'],['APEX DIAMOND LITE','APEX HYBRID LITE'],['apex-diamond-lite','apex-hybrid-lite'],['Strike Diamond 18K','Strike Hybrid 18K'],['STRIKE DIAMOND 18K','STRIKE HYBRID 18K'],['strike-diamond-18k','strike-hybrid-18k'],['Aero Teardrop 15K','Aero Teardrop Pro'],['AERO TEARDROP 15K','AERO TEARDROP PRO'],['aero-teardrop-15k','aero-teardrop-pro'],['15K carbon','carbon face options (3K, 12K, 18K or 24K)'],['15K Carbon','Carbon face options (3K, 12K, 18K or 24K)'],['15K CARBON','CARBON FACE OPTIONS'],['15K','custom carbon'],['15k','custom-carbon']];
+ const pairs=[['Apex Diamond Pro','Apex Hybrid Pro'],['APEX DIAMOND PRO','APEX HYBRID PRO'],['apex-diamond-pro','apex-hybrid-pro'],['Apex Diamond Lite','Apex Hybrid Lite'],['APEX DIAMOND LITE','APEX HYBRID LITE'],['apex-diamond-lite','apex-hybrid-lite'],['Strike Diamond 18K','Strike Hybrid 18K'],['STRIKE DIAMOND 18K','STRIKE HYBRID 18K'],['strike-diamond-18k','strike-hybrid-18k'],['Aero Teardrop 15K','Aero Teardrop Pro'],['AERO TEARDROP 15K','AERO TEARDROP PRO'],['aero-teardrop-15k','aero-teardrop-pro'],['diamond racket','hybrid racket'],['Diamond racket','Hybrid racket'],['diamond frame','hybrid frame'],['Diamond frame','Hybrid frame'],['15K carbon','carbon face options (3K, 12K, 18K or 24K)'],['diamond racket','hybrid racket'],['Diamond racket','Hybrid racket'],['diamond frame','hybrid frame'],['Diamond frame','Hybrid frame'],['15K carbon','Carbon face options (3K, 12K, 18K or 24K)'],['diamond racket','hybrid racket'],['Diamond racket','Hybrid racket'],['diamond frame','hybrid frame'],['Diamond frame','Hybrid frame'],['15K carbon','CARBON FACE OPTIONS'],['15K','custom carbon'],['15k','custom-carbon']];
  for(const [a,b] of pairs) h=h.split(a).join(b);
  return h;
 }
@@ -204,7 +204,7 @@ function padelSection(p){
 }
 function padelHtml(h,path){
  h=padelRename(h);
- const cur=PADEL.find(p=>path==='/products/padel-rackets/'+p.s||path==='/products/padel-rackets/'+p.o);
+ if(path==='/products/padel-rackets'){h=h.replace(/DIAMOND RACKETS/g,'HYBRID RACKETS').split('Diamond padel rackets').join('Hybrid padel rackets').split('VIEW DIAMOND').join('VIEW HYBRID').split('Diamond, teardrop, round, hybrid,').join('Hybrid, teardrop, round,');h=h.replace('</body>','<script>document.querySelectorAll("article,button,a").forEach(function(el){for(var i=0;i<el.attributes.length;i++){var a=el.attributes[i];if(/diamond/i.test(a.value))el.setAttribute(a.name,a.value.replace(/diamond/gi,"hybrid"));}});var seen={};document.querySelectorAll("button,a").forEach(function(el){var t=el.textContent.replace(/\s+/g," ").trim();if(/^HYBRID RACKETS ?[0-9]$/.test(t)||/^[0-9]+ MODELS? HYBRID RACKETS/.test(t)||t.indexOf("HYBRID RACKETS")>-1&&t.indexOf("VIEW")>-1){var k=t.replace(/[0-9]+/g,"#");if(seen[k]){el.style.display="none";}else{seen[k]=1;el.innerHTML=el.innerHTML.replace(/3 MODELS/g,"4 MODELS").replace(/1 MODEL/g,"4 MODELS").replace(/(HYBRID RACKETS[^0-9<]*<[^>]+>)3/,'$14').replace(/(HYBRID RACKETS[^0-9<]*<[^>]+>)1/,'$14');}}});</'+'script></body>');} const cur=PADEL.find(p=>path==='/products/padel-rackets/'+p.s||path==='/products/padel-rackets/'+p.o);
  for(const p of PADEL){
   const front=padelImg(p,'01-front');
   h=padelAfter(h,'/products/padel-rackets/'+p.s,3000,/(<img[^>]*?\bsrc=")[^"]+(")/i,'$1'+front+'$2');
