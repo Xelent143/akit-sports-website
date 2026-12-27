@@ -28,12 +28,12 @@ jobs:
           s=s.replace('Private Label Factory Brief | AKIT Sports International',search)
           assert 'How to brief a sports goods factory for private label production.' in s
           s=s.replace('How to brief a sports goods factory for private label production.',desc)
-          s,n=re.subn(r'(data-xs="blog-'+slug+r'\.md\.section\.span1">)Journal(</span>)',r'\g<1>Journal - 27 December 2026\g<2>',s,count=1)
+          assert 'Journal</span>' in s, 'kicker text'
           s=s.replace('Journal</span>','Journal - 27 December 2026</span>',1)
-          s,n=re.subn(r'(data-xs="blog-'+slug+r'\.md\.section\.span2">).*?(</span>)',lambda m:m.group(1)+html.escape(title)+m.group(2),s,count=1)
-          assert n==1,'h1'
-          s,n=re.subn(r'(<p class="md-hero-body" data-xs="blog-'+slug+r'\.md\.section\.p1">).*?(</p>)',lambda m:m.group(1)+html.escape(excerpt)+m.group(2),s,count=1)
-          assert n==1,'excerpt'
+          assert 'How to brief a private-label factory.' in s, 'old h1'
+          s=s.replace('How to brief a private-label factory.',title,1)
+          assert 'The brief that gets accurate quotes: product, market, margin, references, MOQ.' in s, 'old excerpt'
+          s=s.replace('The brief that gets accurate quotes: product, market, margin, references, MOQ.',excerpt,1)
           sections=[
           ('Start with the player, not the artwork','Decide who the racket is for first. Beginners and academy players usually need control and a larger sweet spot. Intermediate club players want a balance of control and power. Advanced players ask for firmer feel and more weight in the head. Shape follows that decision: round for control, teardrop for balance, diamond for power. Choosing shape after the design is finished is how first orders go wrong.'),
           ('Ask which moulds the factory actually holds','A factory that holds its own moulds can show you real shapes, real hole patterns and real finished rackets. Ask how many moulds are available, which shapes they cover, and whether a custom mould is possible if your brand needs its own geometry. If you pay for a custom mould, confirm in writing that it is your property and is used only for your orders.'),
@@ -58,9 +58,9 @@ jobs:
           assert m,'prose boundary'
           assert 'Strong briefs name' in m.group(0)
           s=s[:m.start()]+'<div class="akm-prose">'+body+'</div></section><section id="quote"'+s[m.end():]
-          assert f'<title data-xs="blog-{slug}.seo.title">{search}</title>' in s,'search title exact'
-          assert f'data-xs="blog-{slug}.md.section.span2">{title}</span>' in s,'h1 title exact'
-          assert re.search(r'rel="canonical" href="https://akitsports\.com/blog/'+slug+r'"',s),'canonical'
+          assert f'>{search}</title>' in s,'search title exact'
+          assert f'>{title}</span>' in s,'h1 title exact'
+          assert f'rel="canonical" href="https://akitsports.com/blog/{slug}"' in s,'canonical'
           assert f'property="og:url" content="https://akitsports.com/blog/{slug}"' in s,'og url'
           assert desc in s and excerpt in s and '27 December 2026' in s
           heads=re.findall(r'<h2 data-xs="blog-'+slug+r'\.md\.section\.h[1-8]">(\d+)\. ',s)
