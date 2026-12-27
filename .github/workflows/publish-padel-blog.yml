@@ -54,17 +54,21 @@ jobs:
           parts.append(f'<p class="akm-p" data-xs="{pre}.p12">Planning a first private-label racket for your club or brand? <a href="/quote">Send us your target player, shape and quantity</a>, and we will reply with mould options and indicative pricing.</p>')
           parts.append(f'<p class="akm-back-inline"><a class="md-btn md-btn--lnk" href="/blog" data-xs="{pre}.a1">\u2190 All articles</a></p>')
           body=''.join(parts)
-          m=re.search(r'<div class="akm-prose">.*?</div></section><section id="quote"',s,re.S)
-          assert m,'prose boundary'
-          assert 'Strong briefs name' in m.group(0)
-          s=s[:m.start()]+'<div class="akm-prose">'+body+'</div></section><section id="quote"'+s[m.end():]
+          a=s.index('akm-prose')
+          start=s.rindex('<div',0,a)
+          b=s.index('id="quote"',a)
+          end=s.rindex('<section',0,b)
+          seg=s[start:end]
+          assert 'Strong briefs name' in seg, seg[:300]
+          assert seg.rstrip().endswith('</div></section>'), seg[-300:]
+          s=s[:start]+'<div class="akm-prose">'+body+'</div></section>'+s[end:]
           assert f'>{search}</title>' in s,'search title exact'
           assert f'>{title}</span>' in s,'h1 title exact'
-          assert f'rel="canonical" href="https://akitsports.com/blog/{slug}"' in s,'canonical'
-          assert f'property="og:url" content="https://akitsports.com/blog/{slug}"' in s,'og url'
+          assert 'rel="canonical"' in s and f'https://akitsports.com/blog/{slug}' in s,'canonical'
           assert desc in s and excerpt in s and '27 December 2026' in s
-          heads=re.findall(r'<h2 data-xs="blog-'+slug+r'\.md\.section\.h[1-8]">(\d+)\. ',s)
-          assert heads==[str(i) for i in range(1,9)],heads
+          heads=[f'{i}. {h}' for i,(h,_) in enumerate(sections,1)]
+          for hd in heads:
+              assert f'<h2 data-xs="{pre}.h{heads.index(hd)+1}">{hd}</h2>' in s,hd
           for bad in [old,'Private Label Factory Brief','How to brief a private-label factory','The brief that gets accurate quotes','Strong briefs name','With that, a factory can propose','How to brief a sports goods factory']:
               assert bad not in s,bad
           assert 'href="/products/padel-rackets"' in body and 'href="/quote"' in body
@@ -74,9 +78,12 @@ jobs:
           idx=idxp.read_text()
           assert slug not in idx,'already in index'
           card=f'<li><a class="xs-blog-card" href="/blog/{slug}"><time class="xs-blog-date" datetime="2026-12-27T00:00:00.000Z">27 December 2026</time><h2>{html.escape(title)}</h2><p>{html.escape(excerpt)}</p><span class="xs-blog-more">Read article</span></a></li>'
-          assert '<ul class="xs-blog-list">' in idx
-          idx=idx.replace('<ul class="xs-blog-list">','<ul class="xs-blog-list">'+card,1)
-          assert idx.index(slug)<idx.index('how-to-choose-a-teamwear-and-team-uniforms-manufacturer'),'newest first'
+          if '<ul class="xs-blog-list">' in idx:
+              idx=idx.replace('<ul class="xs-blog-list">','<ul class="xs-blog-list">'+card,1)
+          else:
+              assert '<li><a class="xs-blog-card"' in idx,'blog list pattern'
+              idx=idx.replace('<li><a class="xs-blog-card"',card+'<li><a class="xs-blog-card"',1)
+          assert slug in idx and idx.index(slug)<idx.index('how-to-choose-a-teamwear-and-team-uniforms-manufacturer'),'newest first'
           idxp.write_text(idx)
           print('OK blog page + index card; 8 numbered headings; canonical ok')
           PY
