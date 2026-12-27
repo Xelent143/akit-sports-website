@@ -212,7 +212,7 @@ function padelHtml(h,path){
   h=padelAfter(h,'/products/padel-rackets/'+p.s,3000,/DIAMOND RACKETS/g,p.cat);
  }
  if(cur){
-  if(['01','04','05'].includes(cur.c)) h=h.replace(/\bDIAMOND\b/g,'HYBRID').replace(/\bDiamond\b/g,'Hybrid').replace(/\bdiamond\b/g,'hybrid');
+  h=h.replace(/DIAMOND/g,'HYBRID').replace(/Diamond/g,'Hybrid').replace(/diamond/g,'hybrid');
   const title='AKIT '+cur.n+' Custom Padel Racket | Private Label OEM Manufacturer | AKIT Sports';
   const desc='AKIT '+cur.n+' custom private-label padel racket from Sialkot, Pakistan. Carbon face 3K/12K/18K/24K, EVA Soft/Medium/Hard, custom shape, weight, balance, logo, colours, grip, wrist strap, cover/bag and packaging. Custom mould option available.';
   h=h.replace(/<title>[^<]*<\/title>/i,'<title>'+title+'</title>');
