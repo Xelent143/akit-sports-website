@@ -1,0 +1,90 @@
+name: Publish private-label padel blog (temporary)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build blog page and index card
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, html
+          old='how-to-brief-a-private-label-factory'
+          slug='private-label-padel-rackets-first-order-checklist'
+          title='Private-Label Padel Rackets: What a Club or Brand Should Check Before the First Order'
+          search='Private-Label Padel Rackets | First-Order Checklist for Clubs and Brands'
+          desc='Planning private-label padel rackets for your club or brand? Check mould, carbon layup, core, weight, artwork, paid sample and flexible MOQ before your first order.'
+          excerpt='Mould, layup, core, weight, artwork, sample and MOQ \u2014 the checks that decide whether a first private-label padel racket order succeeds.'
+          tpl=pathlib.Path(f'site/blog/{old}/index.html')
+          dest=pathlib.Path(f'site/blog/{slug}/index.html')
+          assert not dest.exists(), 'destination already exists'
+          s=tpl.read_text()
+          assert old in s
+          s=s.replace(old,slug)
+          assert 'Private Label Factory Brief | AKIT Sports International' in s
+          s=s.replace('Private Label Factory Brief | AKIT Sports International',search)
+          assert 'How to brief a sports goods factory for private label production.' in s
+          s=s.replace('How to brief a sports goods factory for private label production.',desc)
+          s,n=re.subn(r'(data-xs="blog-'+slug+r'\.md\.section\.span1">)Journal(</p>)',r'\g<1>Journal \u00b7 27 December 2026\g<2>',s,count=1)
+          assert n==1,'kicker'
+          s,n=re.subn(r'(data-xs="blog-'+slug+r'\.md\.section\.span2">).*?(</span>)',lambda m:m.group(1)+html.escape(title)+m.group(2),s,count=1)
+          assert n==1,'h1'
+          s,n=re.subn(r'(<p class="md-hero-body" data-xs="blog-'+slug+r'\.md\.section\.p1">).*?(</p>)',lambda m:m.group(1)+html.escape(excerpt)+m.group(2),s,count=1)
+          assert n==1,'excerpt'
+          sections=[
+          ('Start with the player, not the artwork','Decide who the racket is for first. Beginners and academy players usually need control and a larger sweet spot. Intermediate club players want a balance of control and power. Advanced players ask for firmer feel and more weight in the head. Shape follows that decision: round for control, teardrop for balance, diamond for power. Choosing shape after the design is finished is how first orders go wrong.'),
+          ('Ask which moulds the factory actually holds','A factory that holds its own moulds can show you real shapes, real hole patterns and real finished rackets. Ask how many moulds are available, which shapes they cover, and whether a custom mould is possible if your brand needs its own geometry. If you pay for a custom mould, confirm in writing that it is your property and is used only for your orders.'),
+          ('Carbon layup and core decide feel and price','Fibreglass faces keep a beginner racket affordable and forgiving. Carbon faces \u2014 3K, 12K and higher \u2014 add stiffness, response and durability, and they change the price. The core matters just as much: softer EVA gives comfort and ball exit at low speed, firmer EVA gives control on hard shots. Ask the factory to state face material, frame material and core type separately. A single percentage on a spec sheet is not enough.'),
+          ('Weight and balance must be targets, not hopes','Two rackets from the same mould can play very differently if weight and balance drift. Agree a target weight range and balance point before production, and check them on the sample with a scale and a balance board. For club rental and academy rackets, consistency across the batch matters more than one perfect racket.'),
+          ('Artwork, hole pattern and finishing','Your design is not only colours. The hole pattern affects weight, balance and sound. Surface finish \u2014 gloss, matte, textured or raised 3D \u2014 affects grip on the ball and how the racket looks under club lights. Confirm who prepares the artwork file, whether there is a one-time design charge, and whether the same design can be reordered without paying that charge again.'),
+          ('Always start with a paid evaluation sample','A serious factory will sell you a paid sample built to your specification before bulk production. Play it, weigh it, check the finishing, the grip, the cap and the strap. One sample tested properly is worth more than a long email exchange about quality. If a supplier offers free samples to everyone, ask yourself where that cost is recovered.'),
+          ('MOQ should fit your first step','A first order does not need to fill a warehouse. Ask for flexible MOQ confirmed in your quote, and whether quantities can be split across designs or weights. For clubs, a small run of rental or academy rackets in club colours is a sensible first step before a retail range.'),
+          ('Confirm the full landed picture','Before you approve production, confirm production time after payment, packaging, carton size and weight, shipping method to your country, and payment terms in writing. Most first-order problems are not manufacturing problems \u2014 they are surprises in freight, timing or paperwork that nobody wrote down.')]
+          pre=f'blog-{slug}.md.section'
+          parts=[]
+          parts.append(f'<p class="akm-p" data-xs="{pre}.p2">A <a href="/products/padel-rackets">private-label padel racket</a> looks simple from the outside: your colours, your logo, your name on the frame. The work that decides whether players reorder it happens before production starts. If you run a club, academy, shop or a new padel brand, these are the checks worth making before your first order.</p>')
+          for i,(h,b) in enumerate(sections,1):
+              parts.append(f'<h2 data-xs="{pre}.h{i}">{i}. {html.escape(h)}</h2>')
+              parts.append(f'<p class="akm-p" data-xs="{pre}.p{i+2}">{html.escape(b)}</p>')
+          parts.append(f'<h2 data-xs="{pre}.h9">How AKIT works</h2>')
+          parts.append(f'<p class="akm-p" data-xs="{pre}.p11">AKIT Sports International manufactures padel rackets, bags, balls, grips, teamwear and club merchandise in Sialkot, Pakistan, established in 2015. Rackets are made to order under your branding, managed personally end to end, with flexible MOQ confirmed in your quote and a paid evaluation sample before bulk production.</p>')
+          parts.append(f'<p class="akm-p" data-xs="{pre}.p12">Planning a first private-label racket for your club or brand? <a href="/quote">Send us your target player, shape and quantity</a>, and we will reply with mould options and indicative pricing.</p>')
+          parts.append(f'<p class="akm-back-inline"><a class="md-btn md-btn--lnk" href="/blog" data-xs="{pre}.a1">\u2190 All articles</a></p>')
+          body=''.join(parts)
+          m=re.search(r'<div class="akm-prose">.*?</div></section><section id="quote"',s,re.S)
+          assert m,'prose boundary'
+          assert 'Strong briefs name' in m.group(0)
+          s=s[:m.start()]+'<div class="akm-prose">'+body+'</div></section><section id="quote"'+s[m.end():]
+          assert f'<title data-xs="blog-{slug}.seo.title">{search}</title>' in s,'search title exact'
+          assert f'data-xs="blog-{slug}.md.section.span2">{title}</span>' in s,'h1 title exact'
+          assert re.search(r'rel="canonical" href="https://akitsports\.com/blog/'+slug+r'"',s),'canonical'
+          assert f'property="og:url" content="https://akitsports.com/blog/{slug}"' in s,'og url'
+          assert desc in s and excerpt in s and '27 December 2026' in s
+          heads=re.findall(r'<h2 data-xs="blog-'+slug+r'\.md\.section\.h[1-8]">(\d+)\. ',s)
+          assert heads==[str(i) for i in range(1,9)],heads
+          for bad in [old,'Private Label Factory Brief','How to brief a private-label factory','The brief that gets accurate quotes','Strong briefs name','With that, a factory can propose','How to brief a sports goods factory']:
+              assert bad not in s,bad
+          assert 'href="/products/padel-rackets"' in body and 'href="/quote"' in body
+          dest.parent.mkdir(parents=True)
+          dest.write_text(s)
+          idxp=pathlib.Path('site/blog/index.html')
+          idx=idxp.read_text()
+          assert slug not in idx,'already in index'
+          card=f'<li><a class="xs-blog-card" href="/blog/{slug}"><time class="xs-blog-date" datetime="2026-12-27T00:00:00.000Z">27 December 2026</time><h2>{html.escape(title)}</h2><p>{html.escape(excerpt)}</p><span class="xs-blog-more">Read article</span></a></li>'
+          assert '<ul class="xs-blog-list">' in idx
+          idx=idx.replace('<ul class="xs-blog-list">','<ul class="xs-blog-list">'+card,1)
+          assert idx.index(slug)<idx.index('how-to-choose-a-teamwear-and-team-uniforms-manufacturer'),'newest first'
+          idxp.write_text(idx)
+          print('OK blog page + index card; 8 numbered headings; canonical ok')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/blog/private-label-padel-rackets-first-order-checklist/index.html site/blog/index.html
+          git rm .github/workflows/publish-padel-blog.yml
+          git commit -m "Publish private-label padel blog"
+          git push
