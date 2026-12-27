@@ -7,12 +7,13 @@ jobs:
       - uses: actions/checkout@v4
       - run: node --check server.mjs
       - run: |
-          grep -n "listen" server.mjs | head
-          PORT=3456 timeout 20 node server.mjs > /tmp/log.txt 2>&1 &
+          PLUGIN_HOST=example.com MEDIA_BASE=https://example.com/media PORT=3456 timeout 25 node server.mjs > /tmp/log.txt 2>&1 &
           sleep 4
           cat /tmp/log.txt
-          ss -ltnp || netstat -ltnp || true
-          for p in 3456 3000 8080 8000; do echo "port $p"; curl -s -m 3 -o /tmp/home.html -w "home %{http_code}\n" http://localhost:$p/ || true; done
-          curl -s -m 3 -o /tmp/padel.html -w "padel %{http_code}\n" http://localhost:3000/products/padel-rackets/apex-hybrid-pro || true
-          grep -c "akit-padel-01-" /tmp/padel.html || true
+          for s in apex-hybrid-pro vector-03 kerb-01 apex-hybrid-lite strike-hybrid-18k aero-teardrop-pro core-hybrid-12k court-round-soft; do echo "== $s"; curl -s -m 3 -o /tmp/p.html -w "%{http_code}\n" http://localhost:3456/products/padel-rackets/$s; grep -o "akit-padel-[0-9][0-9]-[0-9][0-9]-[a-z-]*\.webp" /tmp/p.html | sort -u; echo -n "diamond: "; grep -oi diamond /tmp/p.html | wc -l; echo -n "15K: "; grep -o 15K /tmp/p.html | wc -l; done
+          curl -s -m 3 http://localhost:3456/products/padel-rackets -o /tmp/cat.html -w "cat %{http_code}\n"
+          grep -o "akit-padel-[0-9][0-9]-01-front\.webp" /tmp/cat.html | sort | uniq -c
+          echo -n "cat diamond: "; grep -oi diamond /tmp/cat.html | wc -l
+          curl -s -m 3 -o /dev/null -w "old slug %{http_code} %{redirect_url}\n" http://localhost:3456/products/padel-rackets/apex-diamond-pro
+          curl -s -m 3 http://localhost:3456/sitemap.xml | grep -i padel
           cat /tmp/log.txt
