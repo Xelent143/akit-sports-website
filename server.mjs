@@ -14,7 +14,7 @@ const PLUGIN_HOST = process.env.PLUGIN_HOST || ""; // hosted configurators + inq
 if (!/^[a-z0-9.-]+$/i.test(PLUGIN_HOST)) { console.error("PLUGIN_HOST is not set"); process.exit(1); }
 const MEDIA_BASE = (process.env.MEDIA_BASE || "").replace(/\/$/, ""); // fonts + theme images (set in Railway)
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+const TYPES = { ".webp": "image/webp", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".json": "application/json", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 const SECURITY = { "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin",
   "strict-transport-security": "max-age=31536000", "x-frame-options": "SAMEORIGIN" };
