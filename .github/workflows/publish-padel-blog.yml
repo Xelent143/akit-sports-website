@@ -60,7 +60,7 @@ jobs:
           end=s.rindex('<section',0,b)
           seg=s[start:end]
           assert 'Strong briefs name' in seg, seg[:300]
-          assert seg.rstrip().endswith('</div></section>'), seg[-300:]
+          assert seg.rstrip().endswith('</p></section>'), seg[-300:]
           s=s[:start]+'<div class="akm-prose">'+body+'</div></section>'+s[end:]
           assert f'>{search}</title>' in s,'search title exact'
           assert f'>{title}</span>' in s,'h1 title exact'
