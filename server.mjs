@@ -117,7 +117,7 @@ createServer(async (req, res) => {
     }
 
     if (path === "/robots.txt") return send(res, 200, `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`, { "content-type": "text/plain" });
-    if (path === "/sitemap.xml") return send(res, 200, await sitemap(), { "content-type": "application/xml" });
+    if (path === "/sitemap.xml") return send(res, 200, padelRename(await sitemap()), { "content-type": "application/xml" });
 
     if (path.length > 1 && path.endsWith("/")) {
       res.writeHead(301, { location: path.replace(/\/+$/, "") + url.search }); return res.end();
@@ -134,15 +134,99 @@ createServer(async (req, res) => {
       return send(res, 200, html, { "content-type": TYPES[".html"], "cache-control": "public, max-age=300" });
     }
 
-    const file = await fileFor(path);
+    const file = await fileFor(PADEL_ALIAS[path] || path);
     if (!file) {
       const notFound = await readFile(join(ROOT, "404.html")).catch(() => "Page not found");
       return send(res, 404, notFound, { "content-type": TYPES[".html"] });
     }
     const type = TYPES[extname(file)] || "application/octet-stream";
     const cache = file.includes("/assets/") ? "public, max-age=31536000, immutable" : "public, max-age=300";
-    return send(res, 200, req.method === "HEAD" ? null : await readFile(file), { "content-type": type, "cache-control": cache });
+    return send(res, 200, req.method === "HEAD" ? null : (type.startsWith("text/html") ? padelHtml((await readFile(file)).toString("utf8"), path) : await readFile(file)), { "content-type": type, "cache-control": cache });
   } catch {
     return send(res, 500, "Server error", { "content-type": "text/plain" });
   }
 }).listen(PORT, () => { console.log(`AKIT site on :${PORT}`); startDeployWatch(); });
+
+// AKIT padel: approved galleries, renamed products, SEO/AEO/GEO (2026-12-27)
+const PADEL_VIEWS=[['01-front','front view'],['02-back','back view'],['03-side','side profile view'],['04-detail','carbon face and hole-pattern detail'],['05-infographic','specification infographic'],['06-three-quarter','three-quarter view']];
+const PADEL=[
+{c:'01',o:'apex-diamond-pro',s:'apex-hybrid-pro',n:'Apex Hybrid Pro',cat:'HYBRID RACKETS'},
+{c:'02',o:'vector-03',s:'vector-03',n:'Vector 03',cat:'PADEL RACKETS'},
+{c:'03',o:'kerb-01',s:'kerb-01',n:'Kerb 01',cat:'ROUND RACKETS'},
+{c:'04',o:'apex-diamond-lite',s:'apex-hybrid-lite',n:'Apex Hybrid Lite',cat:'HYBRID RACKETS'},
+{c:'05',o:'strike-diamond-18k',s:'strike-hybrid-18k',n:'Strike Hybrid 18K',cat:'HYBRID RACKETS'},
+{c:'06',o:'aero-teardrop-15k',s:'aero-teardrop-pro',n:'Aero Teardrop Pro',cat:'TEARDROP RACKETS'},
+{c:'07',o:'core-hybrid-12k',s:'core-hybrid-12k',n:'Core Hybrid 12K',cat:'HYBRID RACKETS'},
+{c:'08',o:'court-round-soft',s:'court-round-soft',n:'Court Round Soft',cat:'ROUND RACKETS'}];
+const PADEL_ALIAS={}; for(const p of PADEL){PADEL_ALIAS['/products/padel-rackets/'+p.s]='/products/padel-rackets/'+p.o; if(p.o!==p.s)REDIRECTS.set('/products/padel-rackets/'+p.o,'/products/padel-rackets/'+p.s);}
+const padelImg=(p,v)=>'/assets/products/akit-padel-'+p.c+'-'+v+'.webp';
+const PADEL_CUSTOM='Custom shape; carbon face in 3K, 12K, 18K or 24K; EVA Soft, Medium or Hard core; custom weight and balance; your logo and colours; grip options; wrist strap; cover or bag; private-label packaging; custom mould option available.';
+function padelRename(h){
+ const pairs=[['Apex Diamond Pro','Apex Hybrid Pro'],['APEX DIAMOND PRO','APEX HYBRID PRO'],['apex-diamond-pro','apex-hybrid-pro'],['Apex Diamond Lite','Apex Hybrid Lite'],['APEX DIAMOND LITE','APEX HYBRID LITE'],['apex-diamond-lite','apex-hybrid-lite'],['Strike Diamond 18K','Strike Hybrid 18K'],['STRIKE DIAMOND 18K','STRIKE HYBRID 18K'],['strike-diamond-18k','strike-hybrid-18k'],['Aero Teardrop 15K','Aero Teardrop Pro'],['AERO TEARDROP 15K','AERO TEARDROP PRO'],['aero-teardrop-15k','aero-teardrop-pro'],['15K carbon','carbon face options (3K, 12K, 18K or 24K)'],['15K Carbon','Carbon face options (3K, 12K, 18K or 24K)'],['15K CARBON','CARBON FACE OPTIONS'],['15K','custom carbon'],['15k','custom-carbon']];
+ for(const [a,b] of pairs) h=h.split(a).join(b);
+ return h;
+}
+function padelAfter(h,needle,win,re,repl){
+ let out='',i=0;
+ while(true){const j=h.indexOf(needle,i); if(j<0){out+=h.slice(i);break;}
+  const seg=h.slice(j,j+win); if(!re.test(seg)){out+=h.slice(i,j+needle.length); i=j+needle.length; continue;}
+  out+=h.slice(i,j)+seg.replace(re,repl); i=j+win;}
+ return out;
+}
+function padelMeta(h,key,val){
+ const esc=val.replace(/"/g,'&quot;');
+ const re=new RegExp('(<meta[^>]*(?:name|property)="'+key+'"[^>]*content=")[^"]*(")','i');
+ if(re.test(h)) return h.replace(re,'$1'+esc+'$2');
+ const re2=new RegExp('(<meta[^>]*content=")[^"]*("[^>]*(?:name|property)="'+key+'")','i');
+ if(re2.test(h)) return h.replace(re2,'$1'+esc+'$2');
+ const attr=key.startsWith('og:')?'property':'name';
+ return h.replace('</head>','<meta '+attr+'="'+key+'" content="'+esc+'"></head>');
+}
+function padelSection(p){
+ const imgs=PADEL_VIEWS.map(([v,label])=>'<figure style="margin:0;background:#111;border:1px solid #333"><img src="'+padelImg(p,v)+'" alt="AKIT '+p.n+' padel racket '+label+' - custom private label OEM" loading="lazy" style="width:100%;height:auto;display:block"><figcaption style="padding:10px 12px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#fff">'+p.n+' - '+label+'</figcaption></figure>').join('');
+ const faqs=[
+ ['Can the AKIT '+p.n+' be made with our own logo and colours?','Yes. AKIT Sports makes the '+p.n+' as a private-label padel racket with your logo, colours, grip, wrist strap, cover or bag and private-label packaging.'],
+ ['What carbon face and core options are available for the '+p.n+'?','You can choose a 3K, 12K, 18K or 24K carbon face with an EVA Soft, Medium or Hard core, plus custom weight and balance to suit your players.'],
+ ['Can we change the shape of the '+p.n+'?','Yes. Shape customization is available, and a custom mould option is available if your range needs its own frame geometry.'],
+ ['Where is the '+p.n+' manufactured?','The '+p.n+' is manufactured by AKIT Sports International in Sialkot, Pakistan, for clubs, academies, distributors and private-label padel brands worldwide.']];
+ const faqHtml=faqs.map(([q,a])=>'<details style="border-top:1px solid #333;padding:14px 0"><summary style="cursor:pointer;font-weight:700;color:#fff">'+q+'</summary><p style="color:#ddd;line-height:1.6">'+a+'</p></details>').join('');
+ const ld={'@context':'https://schema.org','@graph':[
+  {'@type':'Product',name:'AKIT '+p.n+' Custom Padel Racket',category:p.cat,brand:{'@type':'Brand',name:'AKIT Sports International'},manufacturer:{'@type':'Organization',name:'AKIT Sports International',address:{'@type':'PostalAddress',addressLocality:'Sialkot',addressCountry:'PK'}},description:'AKIT '+p.n+' custom private-label padel racket manufactured in Sialkot, Pakistan. Customization: '+PADEL_CUSTOM,url:'https://akitsports.com/products/padel-rackets/'+p.s,image:PADEL_VIEWS.map(([v])=>'https://akitsports.com'+padelImg(p,v))},
+  {'@type':'FAQPage',mainEntity:faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}]};
+ return '<section aria-label="'+p.n+' gallery, customization and FAQs" style="background:#0a0a0a;color:#fff;border-top:4px solid #e10600;padding:48px 6vw">'
+ +'<p style="color:#e10600;font-weight:800;letter-spacing:.14em">'+p.cat+' / CUSTOM OEM</p>'
+ +'<h2 style="color:#fff;font-size:clamp(28px,4vw,44px);margin:8px 0 12px">'+p.n.toUpperCase()+' GALLERY &amp; CUSTOMIZATION</h2>'
+ +'<p style="color:#ddd;line-height:1.7;max-width:900px">The AKIT '+p.n+' is a custom private-label padel racket made in Sialkot, Pakistan. '+PADEL_CUSTOM+'</p>'
+ +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:28px 0">'+imgs+'</div>'
+ +'<h3 style="color:#fff">Customization options</h3><ul style="color:#ddd;line-height:1.9;max-width:900px"><li>Shape</li><li>Carbon face: 3K / 12K / 18K / 24K</li><li>EVA core: Soft / Medium / Hard</li><li>Weight and balance</li><li>Logo and colours</li><li>Grip</li><li>Wrist strap</li><li>Cover or bag</li><li>Private-label packaging</li><li>Custom mould option available</li></ul>'
+ +'<h3 style="color:#fff;margin-top:32px">'+p.n+' FAQs</h3>'+faqHtml+'</section>'
+ +'<script type="application/ld+json">'+JSON.stringify(ld)+'</'+'script>';
+}
+function padelHtml(h,path){
+ h=padelRename(h);
+ const cur=PADEL.find(p=>path==='/products/padel-rackets/'+p.s||path==='/products/padel-rackets/'+p.o);
+ for(const p of PADEL){
+  const front=padelImg(p,'01-front');
+  h=padelAfter(h,'/products/padel-rackets/'+p.s,3000,/(<img[^>]*?\bsrc=")[^"]+(")/i,'$1'+front+'$2');
+  h=padelAfter(h,'/products/padel-rackets/'+p.s,3000,/(<img[^>]*?\balt=")[^"]*(")/i,'$1AKIT '+p.n+' padel racket front view - custom private label OEM$2');
+  h=padelAfter(h,'/products/padel-rackets/'+p.s,3000,/DIAMOND RACKETS/g,p.cat);
+ }
+ if(cur){
+  if(['01','04','05'].includes(cur.c)) h=h.replace(/\bDIAMOND\b/g,'HYBRID').replace(/\bDiamond\b/g,'Hybrid').replace(/\bdiamond\b/g,'hybrid');
+  const title='AKIT '+cur.n+' Custom Padel Racket | Private Label OEM Manufacturer | AKIT Sports';
+  const desc='AKIT '+cur.n+' custom private-label padel racket from Sialkot, Pakistan. Carbon face 3K/12K/18K/24K, EVA Soft/Medium/Hard, custom shape, weight, balance, logo, colours, grip, wrist strap, cover/bag and packaging. Custom mould option available.';
+  h=h.replace(/<title>[^<]*<\/title>/i,'<title>'+title+'</title>');
+  h=padelMeta(h,'description',desc); h=padelMeta(h,'og:title',title); h=padelMeta(h,'og:description',desc);
+  h=padelMeta(h,'og:image','https://akitsports.com'+padelImg(cur,'01-front'));
+  h=padelMeta(h,'twitter:title',title); h=padelMeta(h,'twitter:description',desc);
+  h=padelMeta(h,'twitter:image','https://akitsports.com'+padelImg(cur,'01-front'));
+  h=h.replace(/(<link[^>]*rel="canonical"[^>]*href=")[^"]+(")/i,'$1https://akitsports.com/products/padel-rackets/'+cur.s+'$2');
+  const thumbs=PADEL_VIEWS.map(([v,label])=>'<button type="button" aria-label="Show '+cur.n+' '+label+'" data-padel-view="'+padelImg(cur,v)+'" style="background:#111;border:2px solid #333;padding:0;cursor:pointer;width:76px;height:76px;overflow:hidden"><img src="'+padelImg(cur,v)+'" alt="AKIT '+cur.n+' padel racket '+label+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></button>').join('');
+  const mainRe=/(<main[\s\S]{0,4000}?<img[^>]*?\bsrc=")[^"]+("[^>]*>)/i;
+  if(mainRe.test(h)) h=h.replace(mainRe,'$1'+padelImg(cur,'01-front')+'$2<div aria-label="'+cur.n+' gallery thumbnails" style="display:flex;gap:10px;flex-wrap:wrap;padding:14px 0;background:#0a0a0a">'+thumbs+'</div><script>document.querySelectorAll("[data-padel-view]").forEach(function(b){b.addEventListener("click",function(){var m=document.querySelector("main img");if(m){m.src=b.getAttribute("data-padel-view");m.alt=b.getAttribute("aria-label");}})});</'+'script>');
+  const section=padelSection(cur);
+  if(/MORE FROM THIS RANGE/i.test(h)) h=h.replace(/(<h2[^>]*>[\s\S]{0,80}?MORE FROM THIS RANGE)/i,section+'$1');
+  else h=h.replace('</main>',section+'</main>');
+ }
+ return h;
+}
