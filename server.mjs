@@ -270,3 +270,6 @@ padelHtml=function(h,path){h=padelHtmlBase7(h,path);const map={'apex-hybrid-pro'
 
 const padelHtmlBase8=padelHtml;
 padelHtml=function(h,path){h=padelHtmlBase8(h,path);h=h.replace(/<img([^>]*alt="AKIT Sports International"[^>]*)>/g,function(tag){return tag.replace(/src="[^"]*"/,'src="https://media.sialkotb2b.com/sites/site_aktsports/media/ff5966d3f5c4a346e06a2d2ff7fe3adef8fdd5c7fe0b92e716efe919d7aa0927/akt-logo-theme.png"');});return h;};
+
+const padelHtmlBase9=padelHtml;
+padelHtml=function(h,path){h=padelHtmlBase9(h,path);if(path==='/products/padel-rackets'||path.startsWith('/products/padel-rackets/c/')){let round=0;h=h.replace(/<img([^>]*alt="(Hybrid|Teardrop|Round) padel rackets manufactured by AKIT Sports"[^>]*)>/g,function(tag,attrs,shape){let file=shape==='Hybrid'?'01':shape==='Teardrop'?'02':['03','07','08'][Math.min(round++,2)];return tag.replace(/src="[^"]*"/,'src="/assets/products/akit-padel-'+file+'-01-front.webp"');});h=h.replace(/(3 MODELS[\s\S]{0,300}?)HYBRID RACKETS/,'$1DIAMOND/HYBRID RACKETS');}return h;};
