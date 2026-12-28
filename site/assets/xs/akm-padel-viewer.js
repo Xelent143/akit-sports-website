@@ -24,7 +24,7 @@
     var src = (img && img.getAttribute('src')) || (og && og.getAttribute('content')) || '';
     try { art = new URL(src, location.origin).pathname; } catch (e) { art = src; }
   }
-  if (!art) return;
+  if (!art || art.indexOf('-front') === -1) art = '/assets/products/akit-padel-' + (slug.indexOf('round') === 0 ? '08' : slug.indexOf('teardrop') === 0 ? '06' : '01') + '-01-front.webp?v=20261229d';
   box.dataset.akmPadel = '1';
   box.style.position = 'relative';
   box.style.overflow = 'hidden';
@@ -121,7 +121,7 @@
   }
   var image = new Image();
   image.onload = function () { prepare(image); resize(); draw(); };
-  image.onerror = function () { hint.textContent = 'AKIT PADEL RACKET'; };
+  image.onerror = function () { if (image.src.indexOf('akit-padel-01-01-front') === -1) { image.src = '/assets/products/akit-padel-01-01-front.webp?v=20261229d'; } else { hint.textContent = 'AKIT PADEL RACKET'; } };
   image.src = art;
   box.addEventListener('pointerdown', function (e) {
     dragging = true; idle = 0; lastX = e.clientX;
