@@ -321,7 +321,7 @@ return h;};
 let __gzipSync = null;
 import("node:zlib").then((m) => { __gzipSync = m.gzipSync; }).catch(() => {});
 const __gzCache = new Map();
-function send(res, status, body, headers = {}) {
+function sendGzip(res, status, body, headers = {}) {
   let out = body;
   const type = String(headers["content-type"] || "");
   try {
@@ -365,3 +365,17 @@ padelHtml = (h, path) => {
 // Regenerated padel 04/06/07 fronts (single AKIT logo): cache-bust so replaced files are not served stale.
 const padelHtmlBase19 = padelHtml;
 padelHtml = function(h, path) { h = padelHtmlBase19(h, path); for (const n of ['04','06','07']) h = h.replace(new RegExp('akit-padel-' + n + '-01-front\\.webp(\\?v=[^"\'\\s)]*)?', 'g'), 'akit-padel-' + n + '-01-front.webp?v=20261229c'); return h; };
+
+// Fix 2026-12-29: perf gzip wrapper redeclared function send (SyntaxError,
+// site crashed/502). Keep gzip by pointing send at the renamed wrapper.
+send = sendGzip;
+// Padel design pages: same blank-viewer fix as hockey (3c51904). Pages ship
+// an empty .akm-viewer box with no script; inject the rotating padel viewer.
+const padelHtmlBase20 = padelHtml;
+padelHtml = function (h, path) {
+  h = padelHtmlBase20(h, path);
+  if (/^\/products\/padel-rackets\/[a-z0-9-]+(\/index\.html)?$/.test(path) && h.includes('akm-viewer') && !h.includes('akm-padel-viewer')) {
+    h = h.replace('</body>', '<script src="/assets/xs/akm-padel-viewer.js?v=20261229-padel1" defer></scr' + 'ipt></body>');
+  }
+  return h;
+};
