@@ -433,3 +433,8 @@ function brandHtml(h) {
 }
 const padelHtmlBase25 = padelHtml;
 padelHtml = function (h, path) { return brandHtml(padelHtmlBase25(h, path)); };
+
+
+// Cache-bust replaced padel 04/06/07 logo images (2026-12-29).
+const padelHtmlBase26 = padelHtml;
+padelHtml = function (h, path) { return padelHtmlBase26(h, path).replace(/(akit-padel-(?:04|06|07)-(?:02-back|04-detail|05-infographic|06-three-quarter)\.webp)(?!\?v=)/g, '$1?v=20261229d'); };
