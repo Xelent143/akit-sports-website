@@ -82,7 +82,7 @@
     try { data = g.getImageData(0, 0, w, h); } catch (e) { sprite = c; return; }
     var px = data.data;
     /* Clear the AKIT logo box printed in the top-left of the front photos. */
-    var lx = Math.round(w * 0.32), ly = Math.round(h * 0.18);
+    var lx = Math.round(w * 0.22), ly = Math.round(h * 0.14);
     for (var y = 0; y < ly; y++) for (var x = 0; x < lx; x++) px[(y * w + x) * 4 + 3] = 0;
     /* Flood-fill the light studio background in from the edges only, so the
        white AKIT lettering and face stripe on the racket stay intact. */
@@ -90,7 +90,7 @@
     var stack = [];
     function light(i) {
       var r = px[i * 4], gg = px[i * 4 + 1], b = px[i * 4 + 2];
-      return Math.min(r, gg, b) > 165 && Math.max(r, gg, b) - Math.min(r, gg, b) < 42;
+      return Math.min(r, gg, b) > 138 && Math.max(r, gg, b) - Math.min(r, gg, b) < 34;
     }
     function push(i) { if (!seen[i] && light(i)) { seen[i] = 1; stack.push(i); } }
     for (var x2 = 0; x2 < w; x2++) { push(x2); push((h - 1) * w + x2); }
