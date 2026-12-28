@@ -230,3 +230,20 @@ function padelHtml(h,path){
  }
  return h;
 }
+
+function padelDiamondHybrid(h){
+ const keep=[];
+ const stash=(m)=>{keep.push(m);return '\u0001'+(keep.length-1)+'\u0002';};
+ h=h.replace(/<script[\s\S]*?<\/script>/gi,stash);
+ h=h.replace(/<style[\s\S]*?<\/style>/gi,stash);
+ h=h.replace(/\/[A-Za-z0-9/_-]*diamond[A-Za-z0-9/_-]*/gi,stash);
+ h=h.replace(/\b(?:data-[a-z-]+|class|id)="[^"]*diamond[^"]*"/gi,stash);
+ h=h.split('Diamond, teardrop, round, hybrid').join('Diamond/Hybrid, teardrop, round');
+ h=h.split('diamond, teardrop, round, hybrid').join('diamond/hybrid, teardrop, round');
+ h=h.replace(/DIAMOND(?!\s*\/\s*HYBRID)/g,'DIAMOND/HYBRID');
+ h=h.replace(/Diamond(?!\s*\/\s*Hybrid)/g,'Diamond/Hybrid');
+ h=h.replace(/diamond(?!\s*\/\s*hybrid)/g,'diamond/hybrid');
+ return h.replace(/\u0001(\d+)\u0002/g,(m,i)=>keep[Number(i)]);
+}
+const padelHtmlBase=padelHtml;
+padelHtml=function(h,path){h=padelHtmlBase(h,path);if(path==='/'||path==='/products/padel-rackets'){h=padelDiamondHybrid(h);h=h.split("'VIEW HYBRID'").join("'VIEW DIAMOND/HYBRID'");h=h.split("el.textContent='HYBRID'").join("el.textContent='DIAMOND/HYBRID'");}return h;};
