@@ -379,3 +379,16 @@ padelHtml = function (h, path) {
   }
   return h;
 };
+
+// Padel model pages (the 8 approved models) use a gallery template with no
+// .akm-viewer box at all; add one under the title so every model shows and
+// rotates too. Insert before delegating so the wrapper above injects the script.
+const padelHtmlBase21 = padelHtml;
+padelHtml = function (h, path) {
+  const model = /^\/products\/padel-rackets\/(apex-hybrid-pro|apex-diamond-pro|vector-03|kerb-01|apex-hybrid-lite|apex-diamond-lite|strike-hybrid-18k|strike-diamond-18k|aero-teardrop-pro|aero-teardrop-15k|core-hybrid-12k|court-round-soft)$/.test(path);
+  if (model && !h.includes('akm-viewer')) {
+    h = h.replace('</h1>', '</h1><div class="akm-viewer" role="img" aria-label="Interactive 3D padel racket" style="max-width:720px;margin:24px auto;border-radius:16px"></div>');
+  }
+  h = padelHtmlBase21(h, path);
+  return h.replace('akm-padel-viewer.js?v=20261229-padel1', 'akm-padel-viewer.js?v=20261229-padel2');
+};
