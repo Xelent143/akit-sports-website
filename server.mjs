@@ -267,3 +267,6 @@ padelHtml=function(h,path){h=padelHtmlBase6(h,path);let n=0;h=h.replace(/<img(?!
 
 const padelHtmlBase7=padelHtml;
 padelHtml=function(h,path){h=padelHtmlBase7(h,path);const map={'apex-hybrid-pro':'01','vector-03':'02','kerb-01':'03','apex-hybrid-lite':'04','strike-hybrid-18k':'05','aero-teardrop-pro':'06','core-hybrid-12k':'07','court-round-soft':'08'};const m=path.match(/^\/products\/padel-rackets\/([a-z0-9-]+)$/);if(m&&map[m[1]]){const local='/assets/products/akit-padel-'+map[m[1]]+'-01-front.webp';h=h.replace(/https:\/\/media\.sialkotb2b\.com\/[^"' ]+/g,local);h=h.replace(new RegExp('<img([^>]*src="'+local.replace(/\//g,'\\/')+'"[^>]*)>','g'),function(tag){return tag.replace(/\sloading="lazy"/g,'').replace('<img','<img fetchpriority="high"');});}h=h.replace(/(Diamond\/)+Hybrid/g,'Diamond/Hybrid').replace(/(DIAMOND\/)+HYBRID/g,'DIAMOND/HYBRID');return h;};
+
+const padelHtmlBase8=padelHtml;
+padelHtml=function(h,path){h=padelHtmlBase8(h,path);h=h.replace(/<img([^>]*alt="AKIT Sports International"[^>]*)>/g,function(tag){return tag.replace(/src="[^"]*"/,'src="https://media.sialkotb2b.com/sites/site_aktsports/media/ff5966d3f5c4a346e06a2d2ff7fe3adef8fdd5c7fe0b92e716efe919d7aa0927/akt-logo-theme.png"');});return h;};
