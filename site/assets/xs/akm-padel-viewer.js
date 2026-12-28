@@ -28,7 +28,7 @@
   box.dataset.akmPadel = '1';
   box.style.position = 'relative';
   box.style.overflow = 'hidden';
-  box.style.background = 'radial-gradient(circle at 50% 38%, #ffffff 0%, #f2eee7 62%, #e7e0d2 100%)';
+  box.style.setProperty('background', 'radial-gradient(circle at 50% 38%, #ffffff 0%, #f2eee7 62%, #e7e0d2 100%)', 'important');
   box.style.minHeight = '420px'; box.style.height = 'min(78vh, 560px)';
   box.style.cursor = 'grab';
   box.style.touchAction = 'pan-y';
@@ -78,7 +78,7 @@
     var c = document.createElement('canvas'); c.width = w; c.height = h;
     var g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(image, 0, 0, w, h);
-    var data;
+    var crop = document.createElement('canvas'); crop.width = Math.round(w * 0.46); crop.height = h; crop.getContext('2d').drawImage(c, Math.round(w * 0.27), 0, crop.width, h, 0, 0, crop.width, h); sprite = crop; return; var data;
     try { data = g.getImageData(0, 0, w, h); } catch (e) { sprite = c; return; }
     var px = data.data;
     /* Clear the AKIT logo box printed in the top-left of the front photos. */
