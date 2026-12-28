@@ -28,8 +28,8 @@
   box.dataset.akmPadel = '1';
   box.style.position = 'relative';
   box.style.overflow = 'hidden';
-  box.style.background = 'radial-gradient(circle at 50% 38%, #2a2a2a 0%, #111 62%, #0a0a0a 100%)';
-  box.style.minHeight = '420px';
+  box.style.background = 'radial-gradient(circle at 50% 38%, #ffffff 0%, #f2eee7 62%, #e7e0d2 100%)';
+  box.style.minHeight = '420px'; box.style.height = 'min(78vh, 560px)';
   box.style.cursor = 'grab';
   box.style.touchAction = 'pan-y';
   var canvas = document.createElement('canvas');
@@ -39,7 +39,7 @@
   box.appendChild(canvas);
   var hint = document.createElement('div');
   hint.textContent = 'DRAG TO ROTATE';
-  hint.style.cssText = 'position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#bbb;font:700 11px/1 Arial,sans-serif;letter-spacing:.22em;pointer-events:none';
+  hint.style.cssText = 'position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#555;font:700 11px/1 Arial,sans-serif;letter-spacing:.22em;pointer-events:none';
   box.appendChild(hint);
   var ctx = canvas.getContext('2d');
   var sprite = null, angle = 0, dragging = false, lastX = 0, idle = 0;
@@ -90,7 +90,7 @@
     var stack = [];
     function light(i) {
       var r = px[i * 4], gg = px[i * 4 + 1], b = px[i * 4 + 2];
-      return Math.min(r, gg, b) > 138 && Math.max(r, gg, b) - Math.min(r, gg, b) < 34;
+      return Math.min(r, gg, b) > 172 && Math.max(r, gg, b) - Math.min(r, gg, b) < 30;
     }
     function push(i) { if (!seen[i] && light(i)) { seen[i] = 1; stack.push(i); } }
     for (var x2 = 0; x2 < w; x2++) { push(x2); push((h - 1) * w + x2); }
