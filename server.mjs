@@ -293,3 +293,10 @@ h=h.replace(/<a([^>]*href="\/products\/hockey-sticks\/([a-z0-9-]+)"[^>]*)>([\s\S
 const css='<style data-hockey-card-v="20261229">a[href*="/products/hockey-sticks/arc-p70-pro-bow"] img[src*="akit-arc-p70-01-front.webp"]{object-fit:cover!important;object-position:50% 72%!important;transform:scale(1.35);transform-origin:50% 72%}</style>';
 if(h.indexOf('</head>')>=0&&h.indexOf('data-hockey-card-v')<0)h=h.replace('</head>',css+'</head>');
 return h;};
+
+const padelHtmlBase15=padelHtml;
+padelHtml=function(h,path){h=padelHtmlBase15(h,path);
+// Arc P70 crop correction: no zoom, so its large AKIT logo and hook stay fully in frame on outer cards.
+const css='<style data-hockey-card-v2="20261229">a[href*="/products/hockey-sticks/arc-p70-pro-bow"] img[src*="akit-arc-p70-01-front.webp"]{object-fit:cover!important;object-position:50% 50%!important;transform:none!important}</style>';
+if(h.indexOf('</head>')>=0&&h.indexOf('data-hockey-card-v2')<0)h=h.replace('</head>',css+'</head>');
+return h;};
