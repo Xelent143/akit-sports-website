@@ -279,3 +279,6 @@ padelHtml=function(h,path){h=padelHtmlBase11(h,path);const map={'apex-hybrid-pro
 
 const padelHtmlBase12=padelHtml;
 padelHtml=function(h,path){h=padelHtmlBase12(h,path);h=h.split('HYBRID RACKETS / CUSTOM OEM').join('DIAMOND/HYBRID RACKETS / CUSTOM OEM');if(h.includes('"@type":"Product"')&&!h.includes('"offers"')){const offer='"offers":{"@type":"Offer","url":"https://akitsports.com'+path+'","availability":"https://schema.org/PreOrder","seller":{"@type":"Organization","name":"AKIT Sports International"}},';h=h.replace('"@type":"Product",','"@type":"Product",'+offer);}return h;};
+
+const padelHtmlBase13=padelHtml;
+padelHtml=function(h,path){h=padelHtmlBase13(h,path);const css='<style data-akit-theme-fix="1">.apparel-site .md-head-cta,.apparel-site .md-btn--red{background:#ef122b!important;color:#fff!important}.xs-blog,.xs-blog h1,.xs-blog h2,.xs-blog h3,.xs-blog-card h2,#xs-blog-title{color:#f5f2eb!important}</style>';if(h.includes('</head>')&&!h.includes('data-akit-theme-fix'))h=h.replace('</head>',css+'</head>');return h;};
