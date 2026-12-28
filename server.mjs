@@ -307,3 +307,10 @@ padelHtml=function(h,path){h=padelHtmlBase16(h,path);
 const css='<style data-hockey-card-v3="20261229">a[href*="/products/hockey-sticks/arc-p70-pro-bow"] img[src*="akit-arc-p70-01-front.webp"]{object-fit:cover!important;object-position:50% 80%!important;transform:scale(2.3)!important;transform-origin:50% 80%!important}</style>';
 if(h.indexOf('</head>')>=0&&h.indexOf('data-hockey-card-v3')<0)h=h.replace('</head>',css+'</head>');
 return h;};
+
+const padelHtmlBase17=padelHtml;
+padelHtml=function(h,path){h=padelHtmlBase17(h,path);
+// Regenerated padel 01 and club tracksuit fronts (single AKIT logo): cache-bust so replaced files are not served stale.
+h=h.replace(/akit-padel-01-01-front\.webp(\?v=[^"'\s)]*)?/g,'akit-padel-01-01-front.webp?v=20261229b');
+h=h.replace(/akit-club-tracksuit-01-front\.webp(\?v=[^"'\s)]*)?/g,'akit-club-tracksuit-01-front.webp?v=20261229b');
+return h;};
