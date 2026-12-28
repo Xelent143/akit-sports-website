@@ -30,7 +30,7 @@ function send(res, status, body, headers = {}) {
   res.writeHead(status, { ...SECURITY, ...headers });
   res.end(body);
 }
-const escapeAttr = (v) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+function hockeyViewerHtml(h, path) { if (!/^\/products\/hockey-sticks\/[a-z]+$/.test(path) || !h.includes('akm-viewer') || h.includes('akm-3d-viewer')) return h; const tag = '<script src="/assets/xs/akm-3d-viewer.js?v=1" defer></' + 'script>'; return h.includes('</body>') ? h.replace('</body>', tag + '</body>') : h + tag; } const escapeAttr = (v) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 async function proxy(req, res, target, { body = null, extraHeaders = {} } = {}) {
   try {
@@ -144,7 +144,7 @@ createServer(async (req, res) => {
     }
     const type = TYPES[extname(file)] || "application/octet-stream";
     const cache = file.includes("/assets/") ? "public, max-age=31536000, immutable" : "public, max-age=300";
-    return send(res, 200, req.method === "HEAD" ? null : (type.startsWith("text/html") ? padelHtml((await readFile(file)).toString("utf8"), path) : await readFile(file)), { "content-type": type, "cache-control": cache });
+    return send(res, 200, req.method === "HEAD" ? null : (type.startsWith("text/html") ? hockeyViewerHtml(padelHtml((await readFile(file)).toString("utf8"), path), path) : await readFile(file)), { "content-type": type, "cache-control": cache });
   } catch {
     return send(res, 500, "Server error", { "content-type": "text/plain" });
   }
