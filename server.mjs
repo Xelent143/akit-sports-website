@@ -444,3 +444,15 @@ padelHtml = function (h, path) { return padelHtmlBase27(h, path).replace('akm-pa
 
 const padelHtmlBase28 = padelHtml;
 padelHtml = function (h, path) { return padelHtmlBase28(h, path).replace('akm-padel-viewer.js?v=20261229-padel6', 'akm-padel-viewer.js?v=20261229-padel7'); };
+
+// Model-page viewer box was hidden inside the right-column template CSS;
+// move it to the end of <main> as a full-width section instead.
+const padelHtmlBase29 = padelHtml;
+padelHtml = function (h, path) {
+  h = padelHtmlBase29(h, path);
+  const box = '<div class="akm-viewer" role="img" aria-label="Interactive 3D padel racket" style="max-width:720px;margin:24px auto;border-radius:16px"></div>';
+  if (h.includes(box) && h.includes('</main>')) {
+    h = h.replace(box, '').replace('</main>', box + '</main>');
+  }
+  return h.replace('akm-padel-viewer.js?v=20261229-padel7', 'akm-padel-viewer.js?v=20261229-padel8');
+};
