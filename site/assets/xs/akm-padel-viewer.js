@@ -35,7 +35,7 @@
   var canvas = document.createElement('canvas');
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', 'AKIT padel racket - drag to rotate');
-  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
+  canvas.style.cssText = 'position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;display:block !important;opacity:1 !important;visibility:visible !important;z-index:2 !important'; box.style.setProperty('display', 'block', 'important'); box.style.setProperty('opacity', '1', 'important'); box.style.setProperty('visibility', 'visible', 'important');
   box.appendChild(canvas);
   var hint = document.createElement('div');
   hint.textContent = 'DRAG TO ROTATE';
@@ -66,7 +66,7 @@
     ctx.drawImage(sprite, -w / 2, -h / 2, w, h);
     ctx.restore();
   }
-  function tick() {
+  function tick() { resize();
     if (!dragging && ++idle > 90) angle += 0.012;
     draw();
     requestAnimationFrame(tick);
