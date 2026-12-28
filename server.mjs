@@ -395,3 +395,14 @@ padelHtml = function (h, path) {
 
 const padelHtmlBase22 = padelHtml;
 padelHtml = function (h, path) { return padelHtmlBase22(h, path).replace('akm-padel-viewer.js?v=20261229-padel2', 'akm-padel-viewer.js?v=20261229-padel3'); };
+
+// Model templates contain .akm-viewer CSS but no viewer element; check the
+// element class attribute, not the bare string, when adding the box.
+const padelHtmlBase23 = padelHtml;
+padelHtml = function (h, path) {
+  const model = /^\/products\/padel-rackets\/(apex-hybrid-pro|apex-diamond-pro|vector-03|kerb-01|apex-hybrid-lite|apex-diamond-lite|strike-hybrid-18k|strike-diamond-18k|aero-teardrop-pro|aero-teardrop-15k|core-hybrid-12k|court-round-soft)$/.test(path);
+  if (model && !h.includes('class="akm-viewer"')) {
+    h = h.replace('</h1>', '</h1><div class="akm-viewer" role="img" aria-label="Interactive 3D padel racket" style="max-width:720px;margin:24px auto;border-radius:16px"></div>');
+  }
+  return padelHtmlBase23(h, path).replace('akm-padel-viewer.js?v=20261229-padel3', 'akm-padel-viewer.js?v=20261229-padel4');
+};
