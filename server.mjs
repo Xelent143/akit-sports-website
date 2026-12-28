@@ -250,3 +250,6 @@ function padelDiamondHybrid(h){
 }
 const padelHtmlBase=padelHtml;
 padelHtml=function(h,path){h=padelHtmlBase(h,path);if(path==='/'||path==='/products/padel-rackets'){h=padelDiamondHybrid(h);h=h.split("'VIEW HYBRID'").join("'VIEW DIAMOND/HYBRID'");h=h.split("el.textContent='HYBRID'").join("el.textContent='DIAMOND/HYBRID'");}return h;};
+
+const padelHtmlBase3=padelHtml;
+padelHtml=function(h,path){h=padelHtmlBase3(h,path);h=h.split('Diamond/Diamond/Hybrid').join('Diamond/Hybrid');h=h.split('DIAMOND/DIAMOND/HYBRID').join('DIAMOND/HYBRID');if(path==='/products/padel-rackets'||path.startsWith('/products/padel-rackets/c/')){const fix='<script>document.addEventListener("DOMContentLoaded",function(){function walk(n){n.childNodes.forEach(function(c){if(c.nodeType===3){c.textContent=c.textContent.replace("HYBRID RACKETS","DIAMOND/HYBRID RACKETS");}else{walk(c);}});}document.querySelectorAll("a,button").forEach(function(el){var t=el.textContent.replace(/\\s+/g," ").trim();if(t.indexOf("VIEW DIAMOND/HYBRID")>-1||t==="HYBRID RACKETS3"||t==="HYBRID RACKETS 3"){walk(el);}});});</script>';if(h.includes('</body>'))h=h.replace('</body>',fix+'</body>');}return h;};
