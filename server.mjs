@@ -264,3 +264,6 @@ sitemap=async function(){let x=await sitemapBase();return x.replace(/<url><loc>h
 
 const padelHtmlBase6=padelHtml;
 padelHtml=function(h,path){h=padelHtmlBase6(h,path);let n=0;h=h.replace(/<img(?![^>]*\bloading=)([^>]*)>/gi,function(m,a){n++;return n===1?'<img fetchpriority="high" decoding="async"'+a+'>':'<img loading="lazy" decoding="async"'+a+'>';});return h;};
+
+const padelHtmlBase7=padelHtml;
+padelHtml=function(h,path){h=padelHtmlBase7(h,path);const map={'apex-hybrid-pro':'01','vector-03':'02','kerb-01':'03','apex-hybrid-lite':'04','strike-hybrid-18k':'05','aero-teardrop-pro':'06','core-hybrid-12k':'07','court-round-soft':'08'};const m=path.match(/^\/products\/padel-rackets\/([a-z0-9-]+)$/);if(m&&map[m[1]]){const local='/assets/products/akit-padel-'+map[m[1]]+'-01-front.webp';h=h.replace(/https:\/\/media\.sialkotb2b\.com\/[^"' ]+/g,local);h=h.replace(new RegExp('<img([^>]*src="'+local.replace(/\//g,'\\/')+'"[^>]*)>','g'),function(tag){return tag.replace(/\sloading="lazy"/g,'').replace('<img','<img fetchpriority="high"');});}h=h.replace(/(Diamond\/)+Hybrid/g,'Diamond/Hybrid').replace(/(DIAMOND\/)+HYBRID/g,'DIAMOND/HYBRID');return h;};
