@@ -300,3 +300,10 @@ padelHtml=function(h,path){h=padelHtmlBase15(h,path);
 const css='<style data-hockey-card-v2="20261229">a[href*="/products/hockey-sticks/arc-p70-pro-bow"] img[src*="akit-arc-p70-01-front.webp"]{object-fit:cover!important;object-position:50% 50%!important;transform:none!important}</style>';
 if(h.indexOf('</head>')>=0&&h.indexOf('data-hockey-card-v2')<0)h=h.replace('</head>',css+'</head>');
 return h;};
+
+const padelHtmlBase16=padelHtml;
+padelHtml=function(h,path){h=padelHtmlBase16(h,path);
+// Arc P70 outer-card crop: its 01-front is a full small stick, unlike the close-up fronts of the other 10, so zoom to its large AKIT logo/hook to match the other cards.
+const css='<style data-hockey-card-v3="20261229">a[href*="/products/hockey-sticks/arc-p70-pro-bow"] img[src*="akit-arc-p70-01-front.webp"]{object-fit:cover!important;object-position:50% 80%!important;transform:scale(2.3)!important;transform-origin:50% 80%!important}</style>';
+if(h.indexOf('</head>')>=0&&h.indexOf('data-hockey-card-v3')<0)h=h.replace('</head>',css+'</head>');
+return h;};
