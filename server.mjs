@@ -314,3 +314,50 @@ padelHtml=function(h,path){h=padelHtmlBase17(h,path);
 h=h.replace(/akit-padel-01-01-front\.webp(\?v=[^"'\s)]*)?/g,'akit-padel-01-01-front.webp?v=20261229b');
 h=h.replace(/akit-club-tracksuit-01-front\.webp(\?v=[^"'\s)]*)?/g,'akit-club-tracksuit-01-front.webp?v=20261229b');
 return h;};
+
+/* Perf 2026-12-29 (PageSpeed mobile 63 / desktop 84): gzip text responses
+   (HTML ~180KiB, CSS ~449KiB and JS were sent uncompressed) and stop
+   preloading the 285KiB logo + GTM script ahead of the hero image. */
+let __gzipSync = null;
+import("node:zlib").then((m) => { __gzipSync = m.gzipSync; }).catch(() => {});
+const __gzCache = new Map();
+function send(res, status, body, headers = {}) {
+  let out = body;
+  const type = String(headers["content-type"] || "");
+  try {
+    const ae = String((res.req && res.req.headers["accept-encoding"]) || "");
+    if (__gzipSync && body && /\bgzip\b/.test(ae) && /text\/|javascript|json|xml|svg/.test(type) && !headers["content-encoding"]) {
+      const buf = Buffer.isBuffer(body) ? body : Buffer.from(String(body));
+      if (buf.length > 1024) {
+        const key = buf.toString("latin1");
+        out = __gzCache.get(key);
+        if (!out) {
+          out = __gzipSync(buf, { level: 6 });
+          if (__gzCache.size > 60) __gzCache.clear();
+          __gzCache.set(key, out);
+        }
+        headers = { ...headers, "content-encoding": "gzip", "content-length": String(out.length), vary: "Accept-Encoding" };
+      }
+    }
+  } catch { out = body; }
+  res.writeHead(status, { ...SECURITY, ...headers });
+  res.end(out);
+}
+const padelHtmlBase18 = padelHtml;
+padelHtml = (h, path) => {
+  let out = padelHtmlBase18(h, path);
+  try {
+    out = out
+      .replace(/<link[^>]*rel="preload"[^>]*akt-logo[^>]*>/gi, "")
+      .replace(/<link[^>]*rel="preload"[^>]*googletagmanager[^>]*>/gi, "")
+      .replace(/<img[^>]*akt-logo[^>]*>/gi, (tag) => {
+        let t = tag.replace(/\sfetchpriority="high"/i, "");
+        if (!/\swidth=/i.test(t)) t = t.replace(/>$/, ' width="240" height="121">');
+        return t;
+      });
+    if (!out.includes('href="https://media.sialkotb2b.com" rel="preconnect"')) {
+      out = out.replace("</head>", '<link href="https://media.sialkotb2b.com" rel="preconnect"><link href="https://media.sialkotb2b.com" rel="preconnect" crossorigin></head>');
+    }
+  } catch {}
+  return out;
+};
