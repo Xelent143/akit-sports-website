@@ -134,13 +134,13 @@ createServer(async (req, res) => {
       const src = `https://${PLUGIN_HOST}${path}?${query}`;
       const title = path.startsWith("/3d-customizer") ? "3D customizer | AKIT Sports International" : "Custom designs | AKIT Sports International";
       const html = frameTemplate.replaceAll("__SRC__", escapeAttr(src)).replaceAll("__TITLE__", title).replaceAll("__PATH__", escapeAttr(path));
-      return send(res, 200, html, { "content-type": TYPES[".html"], "cache-control": "public, max-age=300" });
+      return send(res, 200, brandHtml(html), { "content-type": TYPES[".html"], "cache-control": "public, max-age=300" });
     }
 
     const file = await fileFor(PADEL_ALIAS[path] || path);
     if (!file) {
       const notFound = await readFile(join(ROOT, "404.html")).catch(() => "Page not found");
-      return send(res, 404, notFound, { "content-type": TYPES[".html"] });
+      return send(res, 404, brandHtml(notFound), { "content-type": TYPES[".html"] });
     }
     const type = TYPES[extname(file)] || "application/octet-stream";
     const cache = file.includes("/assets/") ? "public, max-age=31536000, immutable" : "public, max-age=300";
@@ -409,3 +409,27 @@ padelHtml = function (h, path) {
 
 const padelHtmlBase24 = padelHtml;
 padelHtml = function (h, path) { return padelHtmlBase24(h, path).replace('akm-padel-viewer.js?v=20261229-padel4', 'akm-padel-viewer.js?v=20261229-padel5'); };
+
+
+// Brand accents sitewide (2026-12-29): black/red like /quote on every page.
+// Volt green-yellow (#d8ff00, --volt/--md-volt) and WhatsApp greens become
+// quote red #ef122b; dark text sitting on those backgrounds becomes white,
+// matching the quote page buttons. Runs last in the padelHtml chain, which
+// serves every HTML page (contact included).
+function brandHtml(h) {
+  h = h.replace(/\{[^{}]*\}/g, (b) =>
+    /background(?:-color)?\s*:[^;}]*?(?:#d8ff00|#25d366|var\(--(?:md-)?volt\))/i.test(b)
+      ? b.replace(/(^|;)\s*color\s*:\s*(?:#000(?:000)?|#111(?:111)?|black|var\(--ink\))(?=\s*(?:;|}|!))/gi, "$1color:#fff")
+      : b);
+  h = h.replace(/#d8ff00/gi, "#ef122b")
+    .replace(/#25d366/gi, "#ef122b")
+    .replace(/#128c7e/gi, "#c40f24")
+    .replace(/(\brgba?\(\s*)216\s*,\s*255\s*,\s*0/gi, "${1}239,18,43")
+    .replace(/(\brgba?\(\s*)37\s*,\s*211\s*,\s*102/gi, "${1}239,18,43");
+  if (h.includes("</head>") && !h.includes("akit-brand-red")) {
+    h = h.replace("</head>", '<style id="akit-brand-red">:root{--volt:#ef122b!important;--md-volt:#ef122b!important}::selection{background:#ef122b;color:#fff}</style></head>');
+  }
+  return h;
+}
+const padelHtmlBase25 = padelHtml;
+padelHtml = function (h, path) { return brandHtml(padelHtmlBase25(h, path)); };
