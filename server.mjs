@@ -34,6 +34,9 @@ const escapeAttr = (v) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").repla
 
 async function proxy(req, res, target, { body = null, extraHeaders = {} } = {}) {
   try {
+
+const padelHtmlBase2=padelHtml;
+padelHtml=function(h,path){h=padelHtmlBase2(h,path);if(path.startsWith('/products/padel-rackets/c/')){h=padelDiamondHybrid(h);h=h.split("'VIEW HYBRID'").join("'VIEW DIAMOND/HYBRID'");h=h.split("el.textContent='HYBRID'").join("el.textContent='DIAMOND/HYBRID'");}if(path==='/products/padel-rackets'||path.startsWith('/products/padel-rackets/c/')){h=h.replace('HYBRID RACKETS','DIAMOND/HYBRID RACKETS');h=h.replace(/HYBRID RACKETS((?:\s|<[^>]+>)*3(?![0-9]))/,'DIAMOND/HYBRID RACKETS$1');h=h.split('>HYBRID RACKETS.<').join('>DIAMOND/HYBRID RACKETS.<');h=h.split('Hybrid, teardrop, round, and club').join('Diamond/Hybrid, teardrop, round, and club');}const hockeyCardCss='<style>a[href*="/products/hockey-sticks/"] img[src*="-01-front.webp"]{object-fit:cover!important;object-position:50% 88%!important;transform:scale(1.65);transform-origin:50% 88%}</style>';if(h.includes('</head>')&&!h.includes('hockey-sticks/"] img'))h=h.replace('</head>',hockeyCardCss+'</head>');return h;};
     const headers = { ...extraHeaders };
     for (const name of ["content-type", "accept", "idempotency-key", "x-correlation-id"]) if (req.headers[name]) headers[name] = req.headers[name];
     const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket.remoteAddress || "";
