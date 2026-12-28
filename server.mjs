@@ -456,3 +456,10 @@ padelHtml = function (h, path) {
   }
   return h.replace('akm-padel-viewer.js?v=20261229-padel7', 'akm-padel-viewer.js?v=20261229-padel8');
 };
+
+// Fix 2026-12-29: footer "Journal" links to /journal, but the blog list lives at /blog,
+// and the 404 handler passes a Buffer to brandHtml() (which calls .replace), so every
+// missing page -- /journal included -- threw and returned plain "Server error" (500).
+REDIRECTS.set("/journal", "/blog");
+const brandHtmlBase = brandHtml;
+brandHtml = function(h) { return brandHtmlBase(Buffer.isBuffer(h) ? h.toString("utf8") : h); };
