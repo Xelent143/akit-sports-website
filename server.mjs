@@ -144,7 +144,7 @@ createServer(async (req, res) => {
     }
     const type = TYPES[extname(file)] || "application/octet-stream";
     const cache = file.includes("/assets/") ? "public, max-age=31536000, immutable" : "public, max-age=300";
-    return send(res, 200, req.method === "HEAD" ? null : (type.startsWith("text/html") ? hockeyViewerHtml(padelHtml((await readFile(file)).toString("utf8"), path), path) : await readFile(file)), { "content-type": type, "cache-control": cache });
+    return send(res, 200, req.method === "HEAD" ? null : (type.startsWith("text/html") ? hockeyViewerHtml(padelHtml((await readFile(file)).toString("utf8"), path), path) : /text\/|javascript|json|svg/.test(type) ? brandHtml((await readFile(file)).toString("utf8")) : await readFile(file)), { "content-type": type, "cache-control": cache });
   } catch {
     return send(res, 500, "Server error", { "content-type": "text/plain" });
   }
@@ -425,8 +425,8 @@ function brandHtml(h) {
     .replace(/#25d366/gi, "#ef122b")
     .replace(/#128c7e/gi, "#c40f24")
     .replace(/(\brgba?\(\s*)216\s*,\s*255\s*,\s*0/gi, "${1}239,18,43")
-    .replace(/(\brgba?\(\s*)37\s*,\s*211\s*,\s*102/gi, "${1}239,18,43");
-  if (h.includes("</head>") && !h.includes("akit-brand-red")) {
+    .replace(/(\brgba?\(\s*)37\s*,\s*211\s*,\s*102/gi, "${1}239,18,43") .replace(/rgb\(\s*216\s+255\s+0/gi, "rgb(239 18 43") .replace(/rgb\(\s*37\s+211\s+102/gi, "rgb(239 18 43") .replace(/#(?:a3e635|84cc16|bef264|d9f99d|65a30d|facc15|eab308|fde047|22c55e|16a34a|4ade80|86efac|10b981|34d399|6ee7b7|baff00)\b/gi, "#ef122b") .replace(/#91bc00\b/gi, "#c40f24");
+  h = h.replace(/(\/assets\/[^"'\s?]+\.(?:css|js))(?:\?[^"'\s]*)?(?=["'])/gi, "$1?v=brand-red-20261229"); if (h.includes("</head>") && !h.includes("akit-brand-red")) {
     h = h.replace("</head>", '<style id="akit-brand-red">:root{--volt:#ef122b!important;--md-volt:#ef122b!important}::selection{background:#ef122b;color:#fff}</style></head>');
   }
   return h;
