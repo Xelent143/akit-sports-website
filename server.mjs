@@ -392,3 +392,6 @@ padelHtml = function (h, path) {
   h = padelHtmlBase21(h, path);
   return h.replace('akm-padel-viewer.js?v=20261229-padel1', 'akm-padel-viewer.js?v=20261229-padel2');
 };
+
+const padelHtmlBase22 = padelHtml;
+padelHtml = function (h, path) { return padelHtmlBase22(h, path).replace('akm-padel-viewer.js?v=20261229-padel2', 'akm-padel-viewer.js?v=20261229-padel3'); };
