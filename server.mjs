@@ -361,3 +361,7 @@ padelHtml = (h, path) => {
   } catch {}
   return out;
 };
+
+// Regenerated padel 04/06/07 fronts (single AKIT logo): cache-bust so replaced files are not served stale.
+const padelHtmlBase19 = padelHtml;
+padelHtml = function(h, path) { h = padelHtmlBase19(h, path); for (const n of ['04','06','07']) h = h.replace(new RegExp('akit-padel-' + n + '-01-front\\.webp(\\?v=[^"\'\\s)]*)?', 'g'), 'akit-padel-' + n + '-01-front.webp?v=20261229c'); return h; };
