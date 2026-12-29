@@ -510,3 +510,75 @@ document.addEventListener("DOMContentLoaded",function(){
 </script>`;
  return h.replace('</body>',script+'</body>');
 };
+
+const padelHtmlBase31=padelHtml;
+padelHtml=function(h,path){
+ h=padelHtmlBase31(h,path);
+ if(!/^\/products\/(hockey-sticks|padel-rackets|teamwear|accessories)\/[a-z0-9-]+$/.test(path)||!h.includes('</body>')||h.includes('data-akit-zoom'))return h;
+ const script=`<script data-akit-zoom="1">
+document.addEventListener("DOMContentLoaded",function(){
+ var gallery=document.querySelector(".akit-gallery");
+ var main=null;
+ if(gallery){var imgs=gallery.querySelectorAll("img");for(var i=0;i<imgs.length;i++){if(!imgs[i].closest("button")){main=imgs[i];break;}}}
+ if(!main)main=document.querySelector("main img");
+ if(!main||main.dataset.akitZoom)return;
+ main.dataset.akitZoom="1";
+ var wrap=main.parentElement;
+ if(wrap){wrap.style.overflow="hidden";}
+ main.style.transition="transform .25s ease";
+ main.style.cursor="zoom-in";
+ main.title="Tap to zoom";
+ var zoomed=false,scale=1;
+ function origin(x,y){var r=main.getBoundingClientRect();var px=((x-r.left)/r.width*100),py=((y-r.top)/r.height*100);px=Math.max(0,Math.min(100,px));py=Math.max(0,Math.min(100,py));main.style.transformOrigin=px+"% "+py+"%";}
+ function setZoom(on,x,y){
+  zoomed=on;scale=on?1.6:1;
+  if(on&&x!==undefined)origin(x,y);
+  main.style.transform=on?("scale("+scale+")"):"";
+  main.style.cursor=on?"zoom-out":"zoom-in";
+  main.style.touchAction=on?"none":"pan-y";
+  if(!on)main.style.transformOrigin="50% 50%";
+ }
+ var downX=0,downY=0,downT=0,moved=false;
+ main.addEventListener("pointerdown",function(e){downX=e.clientX;downY=e.clientY;downT=Date.now();moved=false;});
+ main.addEventListener("pointermove",function(e){
+  if(Math.abs(e.clientX-downX)>10||Math.abs(e.clientY-downY)>10)moved=true;
+  if(zoomed&&e.pointerType==="mouse")origin(e.clientX,e.clientY);
+ });
+ main.addEventListener("click",function(e){
+  if(moved||Date.now()-downT>600)return;
+  e.preventDefault();
+  setZoom(!zoomed,e.clientX,e.clientY);
+ });
+ main.addEventListener("touchmove",function(e){
+  if(zoomed&&e.touches.length===1){e.preventDefault();e.stopPropagation();origin(e.touches[0].clientX,e.touches[0].clientY);}
+ },{passive:false,capture:true});
+ var pinchD=0;
+ main.addEventListener("touchstart",function(e){
+  if(e.touches.length===2){pinchD=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);}
+ },{passive:true});
+ main.addEventListener("touchmove",function(e){
+  if(e.touches.length===2&&pinchD){
+   e.preventDefault();e.stopPropagation();
+   var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+   scale=Math.max(1,Math.min(1.8,1.6*d/pinchD));
+   zoomed=scale>1.05;
+   origin((e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2);
+   main.style.transform="scale("+scale+")";
+   main.style.cursor=zoomed?"zoom-out":"zoom-in";
+   main.style.touchAction=zoomed?"none":"pan-y";
+  }
+ },{passive:false,capture:true});
+ main.addEventListener("touchend",function(e){
+  if(e.touches.length<2)pinchD=0;
+  if(zoomed&&scale<1.1)setZoom(false);
+ },{passive:true});
+ document.querySelectorAll('[aria-label="Previous product view"],[aria-label="Next product view"],[data-padel-view],.akit-gallery button[aria-label^="Show"]').forEach(function(b){
+  b.addEventListener("click",function(){if(zoomed)setZoom(false);},true);
+ });
+ document.addEventListener("keydown",function(e){
+  if(zoomed&&(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="Escape"))setZoom(false);
+ },true);
+});
+</script>`;
+ return h.replace('</body>',script+'</body>');
+};
