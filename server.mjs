@@ -706,3 +706,26 @@ const _respPadel = padelHtml;
 padelHtml = function (html, path) { return _respHtml(_respPadel(html, path)); };
 const _respBrand = brandHtml;
 brandHtml = function (html) { return _respHtml(_respBrand(html)); };
+
+
+/* Responsive logo: 768w mobile, desktop keeps the 2400px original PNG. Undo: revert this commit. */
+const _respEligibleBase = _respEligible;
+_respEligible = function (src) {
+  return _respEligibleBase(src) || (typeof src === "string" && src.length < 2048 && /^\/assets\/[^\"]*akt-logo[^\"]*\.png(\?|$)/i.test(src));
+};
+function _respLogoHtml(html) {
+  if (typeof html !== "string") return html;
+  try {
+    return html.replace(/<img\b([^>]*)>/gi, (tag, attrs) => {
+      if (/\bsrcset=/i.test(attrs)) return tag;
+      const m = attrs.match(/\bsrc="([^"]*akt-logo[^"]*\.png[^"]*)"/i);
+      if (!m) return tag;
+      const src = m[1].replace(/&amp;/g, "&");
+      return tag.replace(/\/?>$/, ' srcset="/img/768/?u=' + encodeURIComponent(src) + ' 768w, ' + src + ' 2400w" sizes="(max-width: 768px) 240px, 1400px">');
+    });
+  } catch { return html; }
+}
+const _respPadelLogo = padelHtml;
+padelHtml = function (html, path) { return _respLogoHtml(_respPadelLogo(html, path)); };
+const _respBrandLogo = brandHtml;
+brandHtml = function (html) { return _respLogoHtml(_respBrandLogo(html)); };
