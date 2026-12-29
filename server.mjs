@@ -463,3 +463,50 @@ padelHtml = function (h, path) {
 REDIRECTS.set("/journal", "/blog");
 const brandHtmlBase = brandHtml;
 brandHtml = function(h) { return brandHtmlBase(Buffer.isBuffer(h) ? h.toString("utf8") : h); };
+
+const padelHtmlBase30=padelHtml;
+padelHtml=function(h,path){
+ h=padelHtmlBase30(h,path);
+ if(!/^\/products\/(hockey-sticks|padel-rackets|teamwear|accessories)\/[a-z0-9-]+$/.test(path)||!h.includes('</body>')||h.includes('data-akit-gallery-nav'))return h;
+ const script=`<script data-akit-gallery-nav="1">
+document.addEventListener("DOMContentLoaded",function(){
+ var gallery=document.querySelector(".akit-gallery");
+ var thumbs=gallery?Array.prototype.slice.call(gallery.querySelectorAll('button[aria-label^="Show"]')):Array.prototype.slice.call(document.querySelectorAll("[data-padel-view]"));
+ if(thumbs.length<2)return;
+ var main=null;
+ if(gallery){var imgs=gallery.querySelectorAll("img");for(var i=0;i<imgs.length;i++){if(!imgs[i].closest("button")){main=imgs[i];break;}}}
+ if(!main)main=document.querySelector("main img");
+ if(!main||main.dataset.akitGalleryNav)return;
+ main.dataset.akitGalleryNav="1";
+ function thumbSrc(b){var v=b.getAttribute("data-padel-view");if(v)return new URL(v,location.href).pathname;var im=b.querySelector("img");return im?new URL(im.src,location.href).pathname:"";}
+ function current(){var p=new URL(main.src,location.href).pathname;for(var i=0;i<thumbs.length;i++){if(thumbSrc(thumbs[i])===p)return i;}return 0;}
+ function show(i){i=(i+thumbs.length)%thumbs.length;thumbs[i].click();}
+ function step(d){show(current()+d);}
+ var wrap=document.createElement("div");
+ wrap.style.cssText="position:relative;display:block;width:100%";
+ main.parentNode.insertBefore(wrap,main);wrap.appendChild(main);
+ main.style.touchAction="pan-y";main.draggable=false;
+ function arrow(label,text,side,d){
+  var b=document.createElement("button");b.type="button";b.setAttribute("aria-label",label);b.textContent=text;
+  b.style.cssText="position:absolute;top:50%;"+side+":10px;transform:translateY(-50%);z-index:5;width:46px;height:46px;border-radius:50%;border:2px solid #e10600;background:rgba(10,10,10,.78);color:#fff;font-size:30px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 4px";
+  b.addEventListener("click",function(e){e.preventDefault();step(d);});
+  wrap.appendChild(b);return b;
+ }
+ arrow("Previous product view","\\u2039","left",-1);
+ arrow("Next product view","\\u203a","right",1);
+ var sx=0,sy=0,tracking=false;
+ main.addEventListener("touchstart",function(e){if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;tracking=true;}},{passive:true});
+ main.addEventListener("touchmove",function(e){if(!tracking||e.touches.length!==1)return;var dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy))e.preventDefault();},{passive:false});
+ main.addEventListener("touchend",function(e){if(!tracking)return;tracking=false;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>=40&&Math.abs(dx)>Math.abs(dy)*1.4)step(dx<0?1:-1);},{passive:true});
+ var px=0,py=0,pdown=false;
+ main.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse"){px=e.clientX;py=e.clientY;pdown=true;}});
+ main.addEventListener("pointerup",function(e){if(!pdown)return;pdown=false;var dx=e.clientX-px,dy=e.clientY-py;if(Math.abs(dx)>=40&&Math.abs(dx)>Math.abs(dy)*1.4)step(dx<0?1:-1);});
+ document.addEventListener("keydown",function(e){
+  var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
+  if(e.key==="ArrowLeft"){e.preventDefault();step(-1);}
+  else if(e.key==="ArrowRight"){e.preventDefault();step(1);}
+ });
+});
+</script>`;
+ return h.replace('</body>',script+'</body>');
+};
