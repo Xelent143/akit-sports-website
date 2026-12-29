@@ -613,3 +613,96 @@ const _speedPadel=padelHtml;padelHtml=function(html,path){let h=_speedPadel(html
 import {brotliCompressSync,constants as _zlibConstants} from "node:zlib";
 import {createHash as _createHash} from "node:crypto";
 const _speedSend=send;const _brCache=new Map();send=function(res,status,body,headers){headers=headers||{};try{const type=String(headers["content-type"]||"");const ae=String((res.req&&res.req.headers&&res.req.headers["accept-encoding"])||"");if(body&&status===200&&/\bbr\b/.test(ae)&&/text\/|javascript|json|xml|svg/.test(type)&&!headers["content-encoding"]){const buf=Buffer.isBuffer(body)?body:Buffer.from(String(body));if(buf.length>1024){const key=_createHash("sha1").update(buf).digest("hex");let out=_brCache.get(key);if(!out){out=brotliCompressSync(buf,{params:{[_zlibConstants.BROTLI_PARAM_QUALITY]:5}});if(_brCache.size>200)_brCache.clear();_brCache.set(key,out);}res.writeHead(status,Object.assign({},SECURITY,headers,{"content-encoding":"br","content-length":out.length,vary:"Accept-Encoding"}));return res.end(res.req&&res.req.method==="HEAD"?undefined:out);}}}catch(e){}return _speedSend(res,status,body,headers);};
+
+
+/* Responsive images 2026-12-29: 768px mobile variant via /img/768/, desktop keeps the 1400px original in srcset. Originals are never modified. Any resize failure redirects to the original. Undo: revert this commit (backup branch backup-before-responsive-images-20261229 at 62bc508). */
+const _respCache = new Map();
+const _respPending = new Map();
+let _respSharpPromise = null;
+function _respSharp() {
+  if (!_respSharpPromise) _respSharpPromise = import("sharp").then((m) => m.default || m).catch(() => null);
+  return _respSharpPromise;
+}
+function _respEligible(src) {
+  return typeof src === "string" && src.length < 2048 && !/akt-logo|logo-theme/i.test(src) && /\.(webp|png|jpe?g|avif)(\?|$)/i.test(src) && /^(https:\/\/media\.sialkotb2b\.com\/|\/assets\/|\/tenants\/)/.test(src);
+}
+function _respSrcset(src) {
+  return "/img/768/?u=" + encodeURIComponent(src) + " 768w, " + src + " 1400w";
+}
+async function _respOriginalBytes(src) {
+  if (src.startsWith("/assets/")) {
+    const pathname = decodeURIComponent(src.split("?")[0]);
+    const file = await fileFor(pathname);
+    if (!file) throw new Error("not_found");
+    return readFile(file);
+  }
+  const target = src.startsWith("/tenants/") ? MEDIA_BASE + src : src;
+  const upstream = await fetch(target, { signal: AbortSignal.timeout(15000) });
+  if (!upstream.ok) throw new Error("upstream_" + upstream.status);
+  const buf = Buffer.from(await upstream.arrayBuffer());
+  if (!buf.length || buf.length > 15728640) throw new Error("bad_size");
+  return buf;
+}
+async function _respVariant(src) {
+  if (_respCache.has(src)) return _respCache.get(src);
+  if (_respPending.has(src)) return _respPending.get(src);
+  const job = (async () => {
+    const sharp = await _respSharp();
+    if (!sharp) throw new Error("sharp_unavailable");
+    const original = await _respOriginalBytes(src);
+    const out = await sharp(original).rotate().resize({ width: 768, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
+    if (_respCache.size >= 160) _respCache.delete(_respCache.keys().next().value);
+    _respCache.set(src, out);
+    return out;
+  })();
+  _respPending.set(src, job);
+  try { return await job; } finally { _respPending.delete(src); }
+}
+const _respSend = send;
+send = function (res, status, body, headers) {
+  try {
+    const req = res && res.req;
+    const url = req && req.url ? new URL(req.url, "http://local") : null;
+    if (url && (url.pathname === "/img/768" || url.pathname === "/img/768/") && (req.method === "GET" || req.method === "HEAD")) {
+      const src = url.searchParams.get("u") || "";
+      if (!_respEligible(src)) { _respSend(res, 404, "Not found", { "content-type": "text/plain; charset=utf-8" }); return; }
+      _respVariant(src).then((out) => {
+        _respSend(res, 200, req.method === "HEAD" ? "" : out, { "content-type": "image/webp", "content-length": String(out.length), "cache-control": "public, max-age=31536000, immutable" });
+      }).catch(() => {
+        const target = src.startsWith("/tenants/") && MEDIA_BASE ? MEDIA_BASE + src : src;
+        _respSend(res, 302, "", { location: target, "cache-control": "no-store" });
+      });
+      return;
+    }
+  } catch {}
+  return _respSend(res, status, body, headers);
+};
+const _respClientJs = '<script data-akit-responsive="1">(function(){function ok(s){return s&&s.length<2048&&!/akt-logo|logo-theme/i.test(s)&&/\\.(webp|png|jpe?g|avif)(\\?|$)/i.test(s)&&/^(https:\\/\\/media\\.sialkotb2b\\.com\\/|\\/assets\\/|\\/tenants\\/)/.test(s)}function fix(im){try{var s=im.getAttribute("src");if(!ok(s))return;var enc=encodeURIComponent(s);var cur=im.getAttribute("srcset")||"";if(cur.indexOf(enc)===-1){im.setAttribute("srcset","/img/768/?u="+enc+" 768w, "+s+" 1400w");if(!im.hasAttribute("sizes"))im.setAttribute("sizes","(max-width: 768px) 100vw, 1400px")}}catch(e){}}function scan(r){if(r&&r.tagName==="IMG")fix(r);if(r&&r.querySelectorAll)r.querySelectorAll("img").forEach(fix)}scan(document);try{new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==="attributes")fix(m.target);m.addedNodes&&m.addedNodes.forEach(scan)})}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["src"]})}catch(e){}})();</script>';
+function _respHtml(html) {
+  if (typeof html !== "string") return html;
+  try {
+    let h = html.replace(/<img\b([^>]*)>/gi, (tag, attrs) => {
+      if (/\bsrcset=/i.test(attrs)) return tag;
+      const m = attrs.match(/\bsrc="([^"]+)"/i);
+      if (!m) return tag;
+      const src = m[1].replace(/&amp;/g, "&");
+      if (!_respEligible(src)) return tag;
+      const sizes = /\bsizes=/i.test(attrs) ? "" : ' sizes="(max-width: 768px) 100vw, 1400px"';
+      return tag.replace(/\/?>$/, ' srcset="' + _respSrcset(src) + '"' + sizes + ">");
+    });
+    h = h.replace(/<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>/gi, (tag) => {
+      if (/imagesrcset=/i.test(tag)) return tag;
+      const m = tag.match(/\bhref="([^"]+)"/i);
+      if (!m) return tag;
+      const src = m[1].replace(/&amp;/g, "&");
+      if (!_respEligible(src)) return tag;
+      return tag.replace(/\/?>$/, ' imagesrcset="' + _respSrcset(src) + '" imagesizes="(max-width: 768px) 100vw, 1400px">');
+    });
+    if (!h.includes("data-akit-responsive") && h.includes("</body>")) h = h.replace("</body>", _respClientJs + "</body>");
+    return h;
+  } catch { return html; }
+}
+const _respPadel = padelHtml;
+padelHtml = function (html, path) { return _respHtml(_respPadel(html, path)); };
+const _respBrand = brandHtml;
+brandHtml = function (html) { return _respHtml(_respBrand(html)); };
