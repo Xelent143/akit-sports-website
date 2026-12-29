@@ -729,3 +729,10 @@ const _respPadelLogo = padelHtml;
 padelHtml = function (html, path) { return _respLogoHtml(_respPadelLogo(html, path)); };
 const _respBrandLogo = brandHtml;
 brandHtml = function (html) { return _respLogoHtml(_respBrandLogo(html)); };
+
+
+/* Logo is served from the media host after the speed rewrite; allow that URL too. Undo: revert this commit. */
+const _respEligibleBase2 = _respEligible;
+_respEligible = function (src) {
+  return _respEligibleBase2(src) || (typeof src === "string" && src.length < 2048 && /^https:\/\/media\.sialkotb2b\.com\/[^\"]*akt-logo[^\"]*\.png(\?|$)/i.test(src));
+};
