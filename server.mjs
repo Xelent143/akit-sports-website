@@ -745,3 +745,14 @@ const _hockey3dPadel=padelHtml;
 padelHtml=function(html,path){return _hockey3dHtml(_hockey3dPadel(html,path),path);};
 const _hockey3dBrand=brandHtml;
 brandHtml=function(html){return _hockey3dHtml(_hockey3dBrand(html));};
+/* Apex and Tidal are public product pages: their baked export carries a noindex robots meta (shared with design/customizer pages). Strip it for these two paths only; all other pages keep their robots meta. Undo: revert this commit. */
+
+function _indexableProductHtml(html, path) {
+  if (typeof html !== "string") return html;
+  if (!/^\/products\/hockey-sticks\/(apex|tidal)$/.test(path)) return html;
+  let out = html.replace(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi, '<meta name="robots" content="index, follow">');
+  if (!/rel=["']canonical["']/i.test(out)) out = out.replace(/<\/head>/i, '<link rel="canonical" href="https://akitsports.com' + path + '"></head>');
+  return out;
+}
+const _indexablePadel = padelHtml;
+padelHtml = function (html, path) { return _indexableProductHtml(_indexablePadel(html, path), path); };
