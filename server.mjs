@@ -982,3 +982,18 @@ if(img){_pbImage(img[1],img[2]).then(function(out){_pbSend(res,200,req.method===
 }catch{}
 return _pbSend(res,status,body,headers);
 };
+
+/* Keyboard left/right for product pages without a thumbnail gallery
+   (padel rackets, accessories): swap the main image through the gallery
+   section views. Gallery pages already handle keys above. */
+const _keysPadel=padelHtml;
+padelHtml=function(html,path){
+let out=_keysPadel(html,path);
+try{
+if(/^\/products\/[a-z0-9-]+\/[a-z0-9-]+$/.test(path||'')&&!out.includes('data-gallery-keys')&&!out.includes('data-teamwear-fix')){
+const ks='<script data-gallery-keys2>(function(){function ready(f){document.readyState==="loading"?document.addEventListener("DOMContentLoaded",f):f();}ready(function(){if(document.querySelector(".akit-gallery"))return;var main=document.querySelector("main .akm-pdp-media img")||document.querySelector("main img");if(!main)return;var seen={},views=[];[].slice.call(document.querySelectorAll("main img")).forEach(function(i){if(i===main||i.closest("article"))return;var s=i.getAttribute("data-full")||i.currentSrc||i.src;if(!s||seen[s])return;if(!/(view|detail|infographic|profile)/i.test(i.alt||""))return;seen[s]=1;views.push({src:s,alt:i.alt||""});});if(views.length<2)return;var idx=0;document.addEventListener("keydown",function(e){if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;var r=main.getBoundingClientRect();if(r.bottom<=0||r.top>=window.innerHeight)return;idx=(idx+(e.key==="ArrowRight"?1:-1)+views.length)%views.length;main.removeAttribute("srcset");main.removeAttribute("sizes");main.src=views[idx].src;if(views[idx].alt)main.alt=views[idx].alt;e.preventDefault();},true);});})();<'+'/script>';
+out=out.replace(/<\/body>/i,ks+'</body>');
+}
+}catch{}
+return out;
+};
