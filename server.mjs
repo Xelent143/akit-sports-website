@@ -1010,3 +1010,16 @@ out=out.replace(/<\/body>/i,ks+'</body>');
 }catch{}
 return out;
 };
+
+/* Touch swipe (mobile) + stop native image drag cancelling pointer swipe. */
+const _touchPadel=padelHtml;
+padelHtml=function(html,path){
+let out=_touchPadel(html,path);
+try{
+if(/^\/products\/[a-z0-9-]+\/[a-z0-9-]+$/.test(path||'')&&!out.includes('data-gallery-touch')){
+const ks='<script data-gallery-touch>(function(){function ready(f){document.readyState==="loading"?document.addEventListener("DOMContentLoaded",f):f();}ready(function(){var g=document.querySelector(".akit-gallery");var main=g?(g.querySelector("img[data-main]")||g.querySelector("img")):(document.querySelector("main .akm-pdp-media img")||document.querySelector("main img"));if(!main)return;main.draggable=false;main.addEventListener("dragstart",function(e){e.preventDefault();});var thumbs=g?[].slice.call(g.querySelectorAll("button[aria-label^=Show]")):[];var views=[];if(thumbs.length>1){views=thumbs.map(function(b){var i=b.querySelector("img");return{src:(i&&(i.getAttribute("data-full")||i.src))||"",alt:(i&&i.alt)||"",btn:b};});}else{var seen={};[].slice.call(document.querySelectorAll("main img")).forEach(function(i){if(i===main||i.closest("article"))return;var s=i.getAttribute("data-full")||i.currentSrc||i.src;if(!s||seen[s]||!/(view|detail|infographic|profile)/i.test(i.alt||""))return;seen[s]=1;views.push({src:s,alt:i.alt||""});});}if(views.length<2)return;var sx=0,sy=0;main.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});main.addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<40||Math.abs(dx)<=Math.abs(dy))return;var cur=views.findIndex(function(v){return main.src&&v.src&&main.src.indexOf(v.src.split("/").pop().split("?")[0])>-1;});if(cur<0)cur=0;var nxt=(cur+(dx<0?1:-1)+views.length)%views.length;if(views[nxt].btn){views[nxt].btn.click();}else{main.removeAttribute("srcset");main.removeAttribute("sizes");main.src=views[nxt].src;if(views[nxt].alt)main.alt=views[nxt].alt;}},{passive:true});});})();<'+'/script>';
+out=out.replace(/<\/body>/i,ks+'</body>');
+}
+}catch{}
+return out;
+};
