@@ -527,7 +527,7 @@ document.addEventListener("DOMContentLoaded",function(){
  if(wrap){wrap.style.overflow="hidden";}
  main.style.transition="transform .25s ease";
  main.style.cursor="zoom-in";
- main.title="Tap to zoom";
+ var pa=document.createElement("button");pa.type="button";pa.className="tw-arrow tw-prev-main";pa.setAttribute("aria-label","Previous view");pa.innerHTML="\u2039";pa.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();sync(idx-1);});g.appendChild(pa);var na=document.createElement("button");na.type="button";na.className="tw-arrow tw-next-main";na.setAttribute("aria-label","Next view");na.innerHTML="\u203a";na.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();sync(idx+1);});g.appendChild(na);main.title="Tap to zoom";
  var zoomed=false,scale=1;
  function origin(x,y){var r=main.getBoundingClientRect();var px=((x-r.left)/r.width*100),py=((y-r.top)/r.height*100);px=Math.max(0,Math.min(100,px));py=Math.max(0,Math.min(100,py));main.style.transformOrigin=px+"% "+py+"%";}
  function setZoom(on,x,y){
@@ -780,7 +780,7 @@ const css='<style data-teamwear-fix>'+
 '.akit-gallery button[aria-label^="Show"] img{width:100%!important;height:100%!important;object-fit:contain!important;background:#111;padding:3px;box-sizing:border-box}'+
 '.akit-gallery button[aria-pressed="true"]{outline:2px solid #d7ff3f;outline-offset:1px}'+
 'a[href*="/products/teamwear/"] img{object-fit:contain!important;background:#0d0d0f}'+
-'.tw-lb{position:fixed;inset:0;z-index:9999;background:rgba(5,5,7,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;box-sizing:border-box}'+
+'.tw-arrow{position:absolute;top:min(33vh,340px);transform:translateY(-50%);z-index:5;width:48px;height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(10,10,12,.72);color:#fff;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}.tw-arrow:hover{background:rgba(215,255,63,.9);color:#111}.tw-prev-main{left:12px}.tw-next-main{right:12px}@media(max-width:760px){.tw-arrow{top:26vh;width:44px;height:44px}}.tw-lb{position:fixed;inset:0;z-index:9999;background:rgba(5,5,7,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;box-sizing:border-box}'+
 '.tw-lb.open{display:flex}.tw-lb img{max-width:94vw;max-height:80vh;object-fit:contain;cursor:zoom-in;touch-action:none;user-select:none;-webkit-user-drag:none}'+
 '.tw-lb .tw-cap{color:#eee;font:14px/1.4 system-ui,sans-serif;text-align:center}.tw-lb .tw-bar{display:flex;gap:8px;align-items:center}'+
 '.tw-lb button{background:#1c1c20;color:#fff;border:1px solid #444;border-radius:999px;min-width:44px;height:44px;padding:0 14px;font-size:18px;cursor:pointer}'+
@@ -808,7 +808,7 @@ const js='<script data-teamwear-fix>(function(){'+"\n"+
 'function open(i){show(i);lb.classList.add("open");document.body.style.overflow="hidden";}'+"\n"+
 'function close(){lb.classList.remove("open");document.body.style.overflow="";}'+"\n"+
 'function zoom(d){scale=Math.min(3,Math.max(1,scale+d));if(scale===1){tx=0;ty=0;}draw();}'+"\n"+
-'main.title="Open full view";var px=0,py=0;main.addEventListener("pointerdown",function(e){px=e.clientX;py=e.clientY;},true);'+"\n"+
+'var pa=document.createElement("button");pa.type="button";pa.className="tw-arrow tw-prev-main";pa.setAttribute("aria-label","Previous view");pa.innerHTML="\u2039";pa.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();sync(idx-1);});g.appendChild(pa);var na=document.createElement("button");na.type="button";na.className="tw-arrow tw-next-main";na.setAttribute("aria-label","Next view");na.innerHTML="\u203a";na.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();sync(idx+1);});g.appendChild(na);main.title="Open full view";var px=0,py=0;main.addEventListener("pointerdown",function(e){px=e.clientX;py=e.clientY;},true);'+"\n"+
 'main.addEventListener("click",function(e){if(Math.hypot(e.clientX-px,e.clientY-py)>10)return;e.preventDefault();e.stopPropagation();open(idx);},true);'+"\n"+
 'lb.querySelector(".tw-close").onclick=close;lb.querySelector(".tw-prev").onclick=function(){show(idx-1);};lb.querySelector(".tw-next").onclick=function(){show(idx+1);};'+"\n"+
 'lb.querySelector(".tw-in").onclick=function(){zoom(.5);};lb.querySelector(".tw-out").onclick=function(){zoom(-.5);};'+"\n"+
