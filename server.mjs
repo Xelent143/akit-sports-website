@@ -784,7 +784,7 @@ const css='<style data-teamwear-fix>'+
 '.tw-lb.open{display:flex}.tw-lb img{max-width:94vw;max-height:80vh;object-fit:contain;cursor:zoom-in;touch-action:none;user-select:none;-webkit-user-drag:none}'+
 '.tw-lb .tw-cap{color:#eee;font:14px/1.4 system-ui,sans-serif;text-align:center}.tw-lb .tw-bar{display:flex;gap:8px;align-items:center}'+
 '.tw-lb button{background:#1c1c20;color:#fff;border:1px solid #444;border-radius:999px;min-width:44px;height:44px;padding:0 14px;font-size:18px;cursor:pointer}'+
-'.tw-lb .tw-close{position:absolute;top:14px;right:14px}'+
+'.tw-lb .tw-close{position:absolute;top:14px;right:14px;z-index:3}.tw-lb .tw-bar,.tw-lb .tw-cap{position:relative;z-index:3}'+
 '@media(max-width:760px){.akit-gallery img[data-main]{height:52vh!important}.akit-gallery>div[style]{gap:5px!important}}'+
 '</style>';
 out=out.replace(/<\/head>/i,css+'</head>');
