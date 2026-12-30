@@ -756,3 +756,73 @@ function _indexableProductHtml(html, path) {
 }
 const _indexablePadel = padelHtml;
 padelHtml = function (html, path) { return _indexableProductHtml(_indexablePadel(html, path), path); };
+
+/* Teamwear (10 products): hockey/padel-standard gallery. Root cause of swap bug: responsive
+   rewrite added srcset to the main image, so thumbnail onclick changing only src was ignored.
+   Strip srcset/sizes from gallery main/thumbs, compact 6-in-a-row thumbs, contain (never crop)
+   main/thumb/infographic/card images, drop duplicate tag/logo overlays over the product image,
+   and open each view separately in a zoomable lightbox. Undo: revert this commit. */
+function _teamwearHtml(html,path){
+try{
+if(typeof html!=="string")return html;
+const isProduct=/^\/products\/teamwear\/[a-z0-9-]+$/.test(path||"");
+const isList=path==="/products/teamwear";
+if(!isProduct&&!isList)return html;
+let out=html.replace(/<img\b[^>]*\bdata-(?:main|full)="[^"]*"[^>]*>/gi,function(tag){return tag.replace(/\s(?:srcset|sizes)="[^"]*"/gi,"");});
+out=out.replace(/<span class="akm-pdp-tag">[\s\S]*?<\/span>/gi,"");
+if(out.includes("data-teamwear-fix"))return out;
+const css='<style data-teamwear-fix>'+
+'.akm-pdp-grid{align-items:start!important}.akm-pdp-info{align-self:start!important}'+
+'.akm-pdp-tag,[class*="logo-overlay"],.akm-logo-overlay,.md-logo-overlay{display:none!important}'+
+'.akit-gallery{position:relative}.akit-gallery img[data-main]{width:100%!important;height:min(66vh,680px)!important;object-fit:contain!important;background:#0d0d0f;cursor:zoom-in}'+
+'.akit-gallery>div[style]{grid-template-columns:repeat(6,1fr)!important;gap:8px!important}'+
+'.akit-gallery button[aria-label^="Show"]{aspect-ratio:1/1;padding:0!important;overflow:hidden;background:#111;border:1px solid #333;border-radius:8px;cursor:pointer}'+
+'.akit-gallery button[aria-label^="Show"] img{width:100%!important;height:100%!important;object-fit:contain!important;background:#111;padding:3px;box-sizing:border-box}'+
+'.akit-gallery button[aria-pressed="true"]{outline:2px solid #d7ff3f;outline-offset:1px}'+
+'a[href*="/products/teamwear/"] img{object-fit:contain!important;background:#0d0d0f}'+
+'.tw-lb{position:fixed;inset:0;z-index:9999;background:rgba(5,5,7,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;box-sizing:border-box}'+
+'.tw-lb.open{display:flex}.tw-lb img{max-width:94vw;max-height:80vh;object-fit:contain;cursor:zoom-in;touch-action:none;user-select:none;-webkit-user-drag:none}'+
+'.tw-lb .tw-cap{color:#eee;font:14px/1.4 system-ui,sans-serif;text-align:center}.tw-lb .tw-bar{display:flex;gap:8px;align-items:center}'+
+'.tw-lb button{background:#1c1c20;color:#fff;border:1px solid #444;border-radius:999px;min-width:44px;height:44px;padding:0 14px;font-size:18px;cursor:pointer}'+
+'.tw-lb .tw-close{position:absolute;top:14px;right:14px}'+
+'@media(max-width:760px){.akit-gallery img[data-main]{height:52vh!important}.akit-gallery>div[style]{gap:5px!important}}'+
+'</style>';
+out=out.replace(/<\/head>/i,css+'</head>');
+if(!isProduct)return out;
+const js='<script data-teamwear-fix>(function(){'+"\n"+
+'function ready(f){document.readyState==="loading"?document.addEventListener("DOMContentLoaded",f):f();}'+"\n"+
+'ready(function(){var g=document.querySelector(".akit-gallery");if(!g)return;'+"\n"+
+'var main=g.querySelector("img[data-main]")||g.querySelector("img");if(!main)return;'+"\n"+
+'var thumbs=[].slice.call(g.querySelectorAll("button[aria-label^=Show]"));'+"\n"+
+'var views=thumbs.map(function(b){var i=b.querySelector("img");return{src:(i&&(i.getAttribute("data-full")||i.src))||"",alt:(i&&i.alt)||b.getAttribute("aria-label")||""};}).filter(function(v){return v.src;});'+"\n"+
+'if(!views.length)views=[{src:main.src,alt:main.alt||""}];var idx=0;'+"\n"+
+'function sync(i){idx=(i+views.length)%views.length;main.removeAttribute("srcset");main.removeAttribute("sizes");main.src=views[idx].src;main.alt=views[idx].alt;thumbs.forEach(function(b,j){b.setAttribute("aria-pressed",j===idx?"true":"false");});}'+"\n"+
+'thumbs.forEach(function(b,i){b.addEventListener("click",function(){setTimeout(function(){sync(i);},0);});});'+"\n"+
+'new MutationObserver(function(){if(main.hasAttribute("srcset"))main.removeAttribute("srcset");if(main.hasAttribute("sizes"))main.removeAttribute("sizes");}).observe(main,{attributes:true,attributeFilter:["srcset","sizes"]});'+"\n"+
+'sync(Math.max(0,views.findIndex(function(v){return main.src&&main.src.indexOf(v.src.split("/").pop())>-1;})));'+"\n"+
+'var lb=document.createElement("div");lb.className="tw-lb";lb.setAttribute("role","dialog");lb.setAttribute("aria-label","Product image viewer");'+"\n"+
+'lb.innerHTML="<button class=tw-close aria-label=Close>\\u00d7</button><img alt=\'\'><div class=tw-cap></div><div class=tw-bar><button class=tw-prev aria-label=\'Previous view\'>\\u2039</button><button class=tw-out aria-label=\'Zoom out\'>\\u2212</button><button class=tw-in aria-label=\'Zoom in\'>+</button><button class=tw-next aria-label=\'Next view\'>\\u203a</button></div>";document.body.appendChild(lb);'+"\n"+
+'var img=lb.querySelector("img"),cap=lb.querySelector(".tw-cap"),scale=1,tx=0,ty=0,down=null,moved=false,pinch=0;'+"\n"+
+'function draw(){img.style.transform="translate("+tx+"px,"+ty+"px) scale("+scale+")";img.style.cursor=scale>1?"grab":"zoom-in";}'+"\n"+
+'function show(i){sync(i);scale=1;tx=0;ty=0;img.src=views[idx].src;img.alt=views[idx].alt;cap.textContent=views[idx].alt+"  ("+(idx+1)+" / "+views.length+")";draw();}'+"\n"+
+'function open(i){show(i);lb.classList.add("open");document.body.style.overflow="hidden";}'+"\n"+
+'function close(){lb.classList.remove("open");document.body.style.overflow="";}'+"\n"+
+'function zoom(d){scale=Math.min(3,Math.max(1,scale+d));if(scale===1){tx=0;ty=0;}draw();}'+"\n"+
+'main.title="Open full view";var px=0,py=0;main.addEventListener("pointerdown",function(e){px=e.clientX;py=e.clientY;},true);'+"\n"+
+'main.addEventListener("click",function(e){if(Math.hypot(e.clientX-px,e.clientY-py)>10)return;e.preventDefault();e.stopPropagation();open(idx);},true);'+"\n"+
+'lb.querySelector(".tw-close").onclick=close;lb.querySelector(".tw-prev").onclick=function(){show(idx-1);};lb.querySelector(".tw-next").onclick=function(){show(idx+1);};'+"\n"+
+'lb.querySelector(".tw-in").onclick=function(){zoom(.5);};lb.querySelector(".tw-out").onclick=function(){zoom(-.5);};'+"\n"+
+'lb.addEventListener("click",function(e){if(e.target===lb)close();});'+"\n"+
+'img.addEventListener("click",function(){if(moved){moved=false;return;}scale=scale>1?1:2;if(scale===1){tx=0;ty=0;}draw();});'+"\n"+
+'img.addEventListener("wheel",function(e){e.preventDefault();zoom(e.deltaY<0?.25:-.25);},{passive:false});'+"\n"+
+'var pts={};img.addEventListener("pointerdown",function(e){pts[e.pointerId]={x:e.clientX,y:e.clientY};down={x:e.clientX-tx,y:e.clientY-ty};moved=false;img.setPointerCapture(e.pointerId);});'+"\n"+
+'img.addEventListener("pointermove",function(e){if(!pts[e.pointerId])return;pts[e.pointerId]={x:e.clientX,y:e.clientY};var k=Object.keys(pts);if(k.length===2){var a=pts[k[0]],b=pts[k[1]],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)zoom((d-pinch)/120);pinch=d;moved=true;return;}if(down&&scale>1){var nx=e.clientX-down.x,ny=e.clientY-down.y;if(Math.hypot(nx-tx,ny-ty)>4)moved=true;tx=nx;ty=ny;draw();}});'+"\n"+
+'function up(e){delete pts[e.pointerId];if(!Object.keys(pts).length){down=null;pinch=0;}}img.addEventListener("pointerup",up);img.addEventListener("pointercancel",up);'+"\n"+
+'document.addEventListener("keydown",function(e){if(!lb.classList.contains("open"))return;if(e.key==="Escape")close();else if(e.key==="ArrowRight")show(idx+1);else if(e.key==="ArrowLeft")show(idx-1);else if(e.key==="+"||e.key==="=")zoom(.5);else if(e.key==="-")zoom(-.5);else return;e.preventDefault();e.stopPropagation();},true);'+"\n"+
+'});})();<'+'/script>';
+out=out.replace(/<\/body>/i,js+'</body>');
+return out;
+}catch{return html;}
+}
+const _teamwearPadel=padelHtml;
+padelHtml=function(html,path){return _teamwearHtml(_teamwearPadel(html,path),path);};
