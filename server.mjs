@@ -826,3 +826,33 @@ return out;
 }
 const _teamwearPadel=padelHtml;
 padelHtml=function(html,path){return _teamwearHtml(_teamwearPadel(html,path),path);};
+
+/* Padel Tech Tee back: remove the small upper AKIT logo, keep only the lower
+   correct logo. Clone adjacent black fabric (mirrored, feathered) over the
+   upper logo when serving that one image; cache-bust its URL in HTML. */
+let _teeBackClean=null;
+async function _teeBackBytes(){
+if(_teeBackClean)return _teeBackClean;
+const sharp=await _respSharp();if(!sharp)throw new Error('sharp_unavailable');
+const file=await fileFor('/assets/products/akit-padel-tech-tee-02-back.webp');
+if(!file)throw new Error('not_found');
+const original=await readFile(file);
+const patchRaw=await sharp(original).extract({left:376,top:38,width:96,height:46}).flop().png().toBuffer();
+const mask=Buffer.from('<svg width="96" height="46" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="62%" stop-color="#fff"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="96" height="46" fill="url(#g)"/></svg>');
+const patch=await sharp(patchRaw).composite([{input:mask,blend:'dest-in'}]).png().toBuffer();
+_teeBackClean=await sharp(original).composite([{input:patch,left:466,top:38}]).webp({quality:90}).toBuffer();
+return _teeBackClean;
+}
+const _teeBackSend=send;
+send=function(res,status,body,headers){
+try{
+const req=res&&res.req;const url=req&&req.url?new URL(req.url,'http://local'):null;
+if(url&&url.pathname==='/assets/products/akit-padel-tech-tee-02-back.webp'&&(req.method==='GET'||req.method==='HEAD')){
+_teeBackBytes().then(function(out){_teeBackSend(res,200,req.method==='HEAD'?'':out,{'content-type':'image/webp','content-length':String(out.length),'cache-control':'public, max-age=31536000, immutable'});}).catch(function(){_teeBackSend(res,status,body,headers);});
+return;
+}
+}catch{}
+return _teeBackSend(res,status,body,headers);
+};
+const _teeBackPadel=padelHtml;
+padelHtml=function(html,path){return _teeBackPadel(html,path).replace(/akit-padel-tech-tee-02-back\.webp(\?v=[^"'\s)]*)?/g,'akit-padel-tech-tee-02-back.webp?v=20261231-clean');};
