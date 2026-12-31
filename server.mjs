@@ -981,6 +981,38 @@ _ecPage().then(function(out){_ecSend(res,200,req.method==='HEAD'?'':out,{'conten
 return _ecSend(res,status,body,headers);
 };
 
+
+/* Padel Ball + Padel End Caps in All Products / Shop listing+search
+   (Asad 2026-12-31): cards use the all-products format so category
+   filter (Gear/accessories), subcategory and search text all work. */
+function _allCard(o){
+return '<article class="md-sp akm-sp" data-akm-cat="accessories" data-akm-item="true" data-akm-subs="'+o.subs+'" data-akm-text="'+o.text+'">'+
+'<a class="md-sp-open" href="/products/accessories/'+o.slug+'"><span class="md-sp-media">'+
+'<img alt="'+o.name+'" height="600" loading="lazy" src="'+o.img+'" width="600"/>'+
+'<span class="md-sp-no">'+o.no+'</span><span class="md-sp-tag">'+o.tag+'</span><span class="md-sp-peek">View product +</span></span>'+
+'<span class="md-sp-body"><span class="md-sp-t">'+o.name+'</span><span class="md-sp-blurb">'+o.desc+'</span>'+
+'<dl class="md-sp-specs"><div><dt>Type</dt><dd>'+o.type+'</dd></div><div><dt>Use</dt><dd>'+o.use+'</dd></div></dl></span></a>'+
+'<a class="md-sp-quote" href="/quote?product=product_accessories_'+o.slug.replace(/-/g,'_')+'#quote-form">Quote this</a></article>';
+}
+function _allListing(html,path){
+try{
+if(!/^\/(?:products|shop)\/?$/.test(path||'')||html.includes('/products/accessories/padel-ball"'))return html;
+const cards=_allCard({slug:'padel-ball',name:'Padel Ball',no:'40',subs:'balls',tag:'Balls',img:'/assets/products/akit-padel-ball-01-front.webp',desc:_pbProducts['padel-ball'].desc,type:_pbProducts['padel-ball'].type,use:_pbProducts['padel-ball'].use,text:'padel ball balls club league training private label accessories padel akit'})
++_allCard({slug:'padel-end-caps',name:'Padel End Caps',no:'41',subs:'grips-overgrips',tag:'Grips &amp; Overgrips',img:'/assets/products/akit-padel-end-caps-01-front.webp',desc:_ec.desc,type:_ec.type,use:_ec.use,text:'padel end caps racket end cap custom logo embossed printed grips overgrips accessories padel akit'});
+let out=html.replace(/(<article[^>]*data-akm-text="hockey training ball[\s\S]*?<\/article>)/,'$1'+cards);
+if(out===html)return html;
+out=out.replace('All <i>39</i>','All <i>41</i>')
+.replace('All <i data-xs="shop.catalogue.i1">39</i>','All <i data-xs="shop.catalogue.i1">41</i>')
+.replace('Gear<!-- --> <i>10</i>','Gear<!-- --> <i>12</i>')
+.replace('Gear <i data-xs="shop.catalogue.i5">10</i>','Gear <i data-xs="shop.catalogue.i5">12</i>')
+.replace('>39<!-- --> products<','>41<!-- --> products<')
+.replace('>39 products<','>41 products<');
+return out;
+}catch{return html;}
+}
+const _allPadel=padelHtml;
+padelHtml=function(html,path){return _allListing(_allPadel(html,path),path);};
+
 /* Keyboard left/right for product pages without a thumbnail gallery
    (padel rackets, accessories): swap the main image through the gallery
    section views. Gallery pages already handle keys above. */
