@@ -1069,3 +1069,20 @@ out=out.replace(/<\/body>/i,ks+'</body>');
 }catch{}
 return out;
 };
+
+/* Professional audit fixes 2026-12-31 (Design Library held, untouched):
+   404 CSS, form optional/required, counts, duplicate URLs, sitemap,
+   security headers, nav completeness, contrast, copy polish. */
+Object.assign(SECURITY,{"cross-origin-opener-policy":"same-origin-allow-popups","permissions-policy":"camera=(), microphone=(), geolocation=()"});
+REDIRECTS.set("/shop","/products");REDIRECTS.set("/services/club-programme","/club-programme");
+const _proSitemap=sitemap;sitemap=async function(){let x=await _proSitemap();x=x.replace(/<url><loc>https:\/\/akitsports\.com\/(?:shop|services\/club-programme)<\/loc>[\s\S]*?<\/url>\n?/g,"");const seen=new Set();x=x.replace(/<url>[\s\S]*?<\/url>/g,function(b){const m=b.match(/<loc>([^<]+)<\/loc>/);if(!m||seen.has(m[1]))return "";seen.add(m[1]);return b.includes("<lastmod>")?b:b.replace("</loc>","</loc><lastmod>2026-12-31</lastmod>")});return x};
+const _proJs='<script data-akit-pro-audit>(function(){function fix(){document.querySelectorAll("label").forEach(function(l){if(/optional/i.test(l.textContent)){var f=l.htmlFor&&document.getElementById(l.htmlFor);if(!f)f=l.querySelector("input,textarea,select");if(f){f.required=false;f.removeAttribute("aria-required")}}});var em=document.querySelector("input[type=email]"),wa=[].slice.call(document.querySelectorAll("input")).find(function(i){return /whatsapp|phone/i.test((i.name||"")+" "+(i.id||"")+" "+(i.placeholder||""))});if(em&&wa){em.required=false;wa.required=false;var form=em.closest("form")||wa.closest("form");if(form&&!form.dataset.akitEither){form.dataset.akitEither="1";form.addEventListener("submit",function(e){if(!em.value.trim()&&!wa.value.trim()){e.preventDefault();em.setCustomValidity("Provide an email address or WhatsApp number");em.reportValidity()}else em.setCustomValidity("")})}}document.querySelectorAll("input[type=file]").forEach(function(i){i.required=false});var nav=document.querySelector("header nav");if(nav&&!nav.querySelector("a[href=\\"/contact\\"]")){var a=document.createElement("a");a.href="/contact";a.textContent="CONTACT";a.style.cssText="color:inherit;font:inherit;text-decoration:none";nav.appendChild(a)}document.querySelectorAll("section,div").forEach(function(s){if(/MORE TO CUSTOMISE/i.test(s.textContent)&&!s.querySelector("a[href]")&&s.textContent.trim().length<80)s.style.display="none"});var n=0;document.querySelectorAll("article").forEach(function(c){var num=c.querySelector("span,strong,b");if(num&&/^\\d+$/.test(num.textContent.trim())&&c.querySelector("a[href^=\\"/products/\\"]")){n++;num.textContent=n}})}fix();document.addEventListener("DOMContentLoaded",fix);setTimeout(fix,800);setTimeout(fix,2000);})();</script>';
+const _proPadel=padelHtml;padelHtml=function(html,path){let h=_proPadel(html,path);if(typeof h!=="string")return h;
+h=h.replace(/<link[^>]*media\.sialkotb2b\.com\/akit\/catalog\/assets\/[^>]*>/gi,"");
+h=h.replace(/<section class="akit-privacy-note">[\s\S]*?<\/section>/,"");
+h=h.replace(/RANGES(\s*(?:<[^>]+>\s*)*)5\b/,"RANGES$16").replace(/MODELS(\s*(?:<[^>]+>\s*)*)10\b/,"MODELS$112");
+h=h.replace(/©\s*2026\s*AKIT/g,"© 2026 AKIT").replace(/7–10DAYS/g,"7–10 DAYS").replace(/24HOURS/g,"24 HOURS").replace(/5REGIONS/g,"5 REGIONS");
+if(path==="/blog"&&!h.includes("akit-blog-cta"))h=h.replace("</main>",'<section class="akit-blog-cta" style="padding:32px 24px;text-align:center"><h2>Planning a private-label range?</h2><p><a href="/quote" style="color:#ff3355;font-weight:700">Request a quote →</a></p></section></main>');
+if(!h.includes("akit-pro-audit-css"))h=h.replace("</head>",'<style id="akit-pro-audit-css">a{--akit-link:#c40f24}main a:not([class]){color:#ff4d63}</style></head>');
+if(!h.includes("data-akit-pro-audit"))h=h.replace("</body>",_proJs+"</body>");
+return h};
