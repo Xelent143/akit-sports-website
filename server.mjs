@@ -1091,3 +1091,13 @@ return h};
 const _waJs='<script data-akit-wa-fix>(function(){document.querySelectorAll("a[href*=\\"wa.me/\\"]").forEach(function(a){a.target="_blank";a.rel="noopener"});document.querySelectorAll("iframe").forEach(function(fr){var loads=0,src=fr.src;fr.addEventListener("load",function(){loads++;if(loads>1&&document.activeElement===fr){window.open("https://wa.me/923322652600","_blank","noopener");fr.src=src;loads=0}})});if(/^\/catalog/.test(location.pathname)&&!document.querySelector(".akit-wa-float")){var a=document.createElement("a");a.className="akit-wa-float";a.href="https://wa.me/923322652600";a.target="_blank";a.rel="noopener";a.textContent="Chat on WhatsApp";a.style.cssText="position:fixed;right:18px;bottom:18px;z-index:9999;background:#25d366;color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.35)";document.body.appendChild(a)}})();</script>';
 const _waPadel=padelHtml;padelHtml=function(html,path){let h=_waPadel(html,path);if(typeof h==="string"&&!h.includes("data-akit-wa-fix"))h=h.replace("</body>",_waJs+"</body>");return h};
 const _waBrand=brandHtml;brandHtml=function(html){let h=_waBrand(html);if(typeof h==="string"&&h.includes("<iframe")&&!h.includes("data-akit-wa-fix"))h=h.replace("</body>",_waJs+"</body>");return h};
+
+/* Design Library hidden from navigation 2026-12-31 (Asad approved):
+   6,023 unrelated designs, no padel, broken customize preview.
+   BACKUP/RESTORE: /catalog page and plugin remain fully intact and
+   reachable by direct URL; only nav/footer links + sitemap entry are
+   removed. To restore, revert this commit (git revert) — nothing deleted. */
+const _dlStrip=function(h){if(typeof h!=="string")return h;h=h.replace(/<li><a[^>]*href="\/catalog"[^>]*>[^<]*<\/a><\/li>/gi,"");h=h.replace(/<a[^>]*href="\/catalog"[^>]*>(?:Design library|Custom designs)<\/a>/gi,"");return h};
+const _dlPadel=padelHtml;padelHtml=function(html,path){let h=_dlPadel(html,path);return path&&path.startsWith("/catalog")?h:_dlStrip(h)};
+const _dlBrand=brandHtml;brandHtml=function(html){return _dlStrip(_dlBrand(html))};
+const _dlSitemap=sitemap;sitemap=async function(){let x=await _dlSitemap();return x.replace(/<url><loc>https:\/\/akitsports\.com\/catalog<\/loc>[\s\S]*?<\/url>\n?/g,"")};
