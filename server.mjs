@@ -765,7 +765,7 @@ padelHtml = function (html, path) { return _indexableProductHtml(_indexablePadel
 function _teamwearHtml(html,path){
 try{
 if(typeof html!=="string")return html;
-const isProduct=/^\/products\/(?:teamwear\/[a-z0-9-]+|accessories\/(?:padel-ball|padel-end-caps))$/.test(path||"");
+const isProduct=/^\/products\/(?:teamwear\/[a-z0-9-]+|accessories\/padel-end-caps)$/.test(path||"");
 const isList=path==="/products/teamwear";
 if(!isProduct&&!isList){if(/^\/products\/[a-z0-9-]+\/[a-z0-9-]+$/.test(path||"")&&html.includes("akit-gallery")&&!html.includes("data-gallery-keys")){const ks='<script data-gallery-keys>(function(){function ready(f){document.readyState==="loading"?document.addEventListener("DOMContentLoaded",f):f();}ready(function(){var g=document.querySelector(".akit-gallery");if(!g)return;var main=g.querySelector("img[data-main]")||g.querySelector("img");var thumbs=[].slice.call(g.querySelectorAll("button[aria-label^=Show]"));if(!main||thumbs.length<2)return;var views=thumbs.map(function(b){var i=b.querySelector("img");return{src:(i&&(i.getAttribute("data-full")||i.src))||"",alt:(i&&i.alt)||""};});var idx=Math.max(0,views.findIndex(function(v){return main.src&&v.src&&main.src.indexOf(v.src.split("/").pop().split("?")[0])>-1;}));thumbs.forEach(function(b,i){b.addEventListener("click",function(){idx=i;});});document.addEventListener("keydown",function(e){if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;if(document.querySelector(".tw-lb.open"))return;var r=g.getBoundingClientRect();if(r.bottom<=0||r.top>=window.innerHeight)return;idx=(idx+(e.key==="ArrowRight"?1:-1)+views.length)%views.length;main.removeAttribute("srcset");main.removeAttribute("sizes");main.src=views[idx].src;if(views[idx].alt)main.alt=views[idx].alt;thumbs.forEach(function(b,j){b.setAttribute("aria-pressed",j===idx?"true":"false");});e.preventDefault();},true);});})();<'+'/script>';return html.replace(/<\/body>/i,ks+'</body>');}return html;}
 let out=html.replace(/<img\b[^>]*\bdata-(?:main|full)="[^"]*"[^>]*>/gi,function(tag){return tag.replace(/\s(?:srcset|sizes)="[^"]*"/gi,"");});
@@ -858,7 +858,9 @@ const _teeBackPadel=padelHtml;
 padelHtml=function(html,path){return _teeBackPadel(html,path).replace(/akit-padel-tech-tee-02-back\.webp(\?v=[^"'\s)]*)?/g,'akit-padel-tech-tee-02-back.webp?v=20261231-clean4');};
 
 /* Padel Ball in Accessories > Balls. Single product, one view
-   (Asad 2026-12-31): supplied photo, no logo edit.
+   (Asad 2026-12-31): supplied photo, no logo edit. Plain hockey-ball
+   media figure (full square cover image, no gallery arrows/lightbox)
+   because there is only one view.
    Image: site/assets/products/akit-padel-ball-01-front.webp
    Product page clones the hockey ball template. */
 const _pbProducts={
@@ -869,8 +871,8 @@ async function _pbPage(slug){
 if(!_pbTemplate){const f=await fileFor('/products/accessories/hockey-match-ball');if(!f)throw new Error('template_not_found');_pbTemplate=(await readFile(f)).toString('utf8');}
 const p=_pbProducts[slug];
 const img='/assets/products/akit-padel-ball-01-front.webp';
-const gallery='<figure class="akm-pdp-media akit-gallery" style="position:relative;margin:0">'+
-'<img data-main src="'+img+'" alt="AKIT Padel Ball front view - private label OEM" width="1024" height="1024" style="width:100%;height:auto;display:block" />'+
+const gallery='<figure class="akm-pdp-media">'+
+'<img src="'+img+'" alt="AKIT Padel Ball front view - private label OEM" loading="eager" width="1024" height="1024" />'+
 '<span class="akm-pdp-tag">Balls</span></figure>';
 let html=_pbTemplate
 .replace(/<figure class="akm-pdp-media">[\s\S]*?<\/figure>/,gallery)
