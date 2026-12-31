@@ -765,7 +765,7 @@ padelHtml = function (html, path) { return _indexableProductHtml(_indexablePadel
 function _teamwearHtml(html,path){
 try{
 if(typeof html!=="string")return html;
-const isProduct=/^\/products\/(?:teamwear\/[a-z0-9-]+|accessories\/padel-ball)$/.test(path||"");
+const isProduct=/^\/products\/(?:teamwear\/[a-z0-9-]+|accessories\/(?:padel-ball|padel-end-caps))$/.test(path||"");
 const isList=path==="/products/teamwear";
 if(!isProduct&&!isList){if(/^\/products\/[a-z0-9-]+\/[a-z0-9-]+$/.test(path||"")&&html.includes("akit-gallery")&&!html.includes("data-gallery-keys")){const ks='<script data-gallery-keys>(function(){function ready(f){document.readyState==="loading"?document.addEventListener("DOMContentLoaded",f):f();}ready(function(){var g=document.querySelector(".akit-gallery");if(!g)return;var main=g.querySelector("img[data-main]")||g.querySelector("img");var thumbs=[].slice.call(g.querySelectorAll("button[aria-label^=Show]"));if(!main||thumbs.length<2)return;var views=thumbs.map(function(b){var i=b.querySelector("img");return{src:(i&&(i.getAttribute("data-full")||i.src))||"",alt:(i&&i.alt)||""};});var idx=Math.max(0,views.findIndex(function(v){return main.src&&v.src&&main.src.indexOf(v.src.split("/").pop().split("?")[0])>-1;}));thumbs.forEach(function(b,i){b.addEventListener("click",function(){idx=i;});});document.addEventListener("keydown",function(e){if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;if(document.querySelector(".tw-lb.open"))return;var r=g.getBoundingClientRect();if(r.bottom<=0||r.top>=window.innerHeight)return;idx=(idx+(e.key==="ArrowRight"?1:-1)+views.length)%views.length;main.removeAttribute("srcset");main.removeAttribute("sizes");main.src=views[idx].src;if(views[idx].alt)main.alt=views[idx].alt;thumbs.forEach(function(b,j){b.setAttribute("aria-pressed",j===idx?"true":"false");});e.preventDefault();},true);});})();<'+'/script>';return html.replace(/<\/body>/i,ks+'</body>');}return html;}
 let out=html.replace(/<img\b[^>]*\bdata-(?:main|full)="[^"]*"[^>]*>/gi,function(tag){return tag.replace(/\s(?:srcset|sizes)="[^"]*"/gi,"");});
@@ -918,6 +918,65 @@ if(page){_pbPage(page[1]).then(function(out){_pbSend(res,200,req.method==='HEAD'
 }
 }catch{}
 return _pbSend(res,status,body,headers);
+};
+
+
+/* Padel End Caps in Accessories > Grips & Overgrips (Asad 2026-12-31):
+   supplied photos, embossed AKIT front + holographic AKIT cord detail. */
+const _ec={name:'Padel End Caps',label:'PADEL',type:'Racket end cap',use:'Custom logo branding',pack:'Confirmed in your quote',desc:'Padel racket end caps with embossed or printed custom logo branding, supplied for racket brands, clubs, retailers and private label. Logo finish and packaging are confirmed in your quote.'};
+let _ecTemplate=null;
+async function _ecPage(){
+if(!_ecTemplate){const f=await fileFor('/products/accessories/hockey-match-ball');if(!f)throw new Error('template_not_found');_ecTemplate=(await readFile(f)).toString('utf8');}
+const img1='/assets/products/akit-padel-end-caps-01-front.webp',img2='/assets/products/akit-padel-end-caps-02-detail.webp';
+const gallery='<figure class="akm-pdp-media akit-gallery" style="position:relative;margin:0">'+
+'<img data-main src="'+img1+'" alt="AKIT Padel End Caps embossed logo front view - private label OEM" width="1000" height="1333" style="width:100%;height:auto;display:block" />'+
+'<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px">'+
+'<button type="button" aria-label="Show embossed logo front view" aria-pressed="true"><img data-full="'+img1+'" src="'+img1+'" alt="AKIT Padel End Caps embossed logo front view - private label OEM" loading="lazy" /></button>'+
+'<button type="button" aria-label="Show holographic logo cord detail view" aria-pressed="false"><img data-full="'+img2+'" src="'+img2+'" alt="AKIT Padel End Caps holographic logo cord detail view - private label OEM" loading="lazy" /></button>'+
+'</div><span class="akm-pdp-tag">Grips &amp; Overgrips</span></figure>';
+let html=_ecTemplate
+.replace(/<figure class="akm-pdp-media">[\s\S]*?<\/figure>/,gallery)
+.replace(/https:\/\/akitsports\.com\/assets\/products\/hockey-match-ball\.webp/g,'https://akitsports.com'+img1)
+.replace(/Hockey Match Ball/g,_ec.name)
+.replace(/hockey-match-ball/g,'padel-end-caps')
+.split('Accessories / Balls / Hockey').join('Accessories / Grips &amp; Overgrips / Padel')
+.replace(/Dimpled match ball with a consistent bounce, supplied in singles or boxes for clubs, retailers and private label\./g,_ec.desc)
+.replace(/Hockey match ball for consistent roll on water-based and sand-dressed turf\./g,_ec.desc)
+.replace(/Dimpled match ball for consistent roll on water-based and sand-dressed turf\./g,_ec.desc)
+.replace(/>Surface</g,'>Type<').replace(/"Surface"/g,'"Type"')
+.replace(/Dimpled/g,_ec.type).replace(/Match play/g,_ec.use).replace(/Singles or boxes/g,_ec.pack)
+.replace(/product_accessories_hockey_match_ball/g,'product_accessories_padel_end_caps');
+return padelHtml(html,'/products/accessories/padel-end-caps');
+}
+function _ecListing(html,path){
+try{
+if(!/^\/products\/accessories(?:\/c\/[a-z-]+)?$/.test(path||'')||html.includes('/products/accessories/padel-end-caps"'))return html;
+const card='<article class="md-sp" data-akm-subs="grips-overgrips" data-akm-text="padel end caps racket end cap custom logo embossed akit accessories grips overgrips" data-akm-sport="padel" data-akm-level="">'+
+'<a class="md-sp-media" href="/products/accessories/padel-end-caps" aria-label="View Padel End Caps">'+
+'<img src="/assets/products/akit-padel-end-caps-01-front.webp" alt="AKIT Padel End Caps embossed logo front view - private label OEM" loading="lazy" decoding="async" />'+
+'<span class="md-sp-tag">Grips &amp; Overgrips</span><span class="md-sp-peek">View product \u2192</span></a>'+
+'<div class="md-sp-body"><div class="md-sp-top"><h3>Padel End Caps</h3><span class="md-sp-code">PADEL</span></div>'+
+'<p>'+_ec.desc+'</p><dl class="md-sp-specs"><div><dt>Type</dt><dd>'+_ec.type+'</dd></div><div><dt>Use</dt><dd>'+_ec.use+'</dd></div><div><dt>Packaging</dt><dd>'+_ec.pack+'</dd></div></dl>'+
+'<div class="md-sp-foot"><a href="/products/accessories/padel-end-caps">Details</a><a href="/contact?product=padel-end-caps">Quote</a></div></div></article>';
+let out=html.replace(/(<article[^>]*data-akm-text="padel overgrip pack[\s\S]*?<\/article>)/,'$1'+card);
+if(out===html)out=html.replace(/(<article[^>]*data-akm-text="hockey training ball[\s\S]*?<\/article>)/,'$1'+card);
+out=out.replace('Accessories / 11 models','Accessories / 12 models')
+.replace('<dd>11</dd>','<dd>12</dd>')
+.replace('data-xs-i1="">11</i>','data-xs-i1="">12</i>');
+return out;
+}catch{return html;}
+}
+const _ecPadel=padelHtml;
+padelHtml=function(html,path){return _ecListing(_ecPadel(html,path),path);};
+const _ecSend=send;
+send=function(res,status,body,headers){
+try{
+const req=res&&res.req;const url=req&&req.url?new URL(req.url,'http://local'):null;
+if(url&&url.pathname==='/products/accessories/padel-end-caps'&&(req.method==='GET'||req.method==='HEAD')){
+_ecPage().then(function(out){_ecSend(res,200,req.method==='HEAD'?'':out,{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=300'});}).catch(function(){_ecSend(res,status,body,headers);});return;
+}
+}catch{}
+return _ecSend(res,status,body,headers);
 };
 
 /* Keyboard left/right for product pages without a thumbnail gallery
