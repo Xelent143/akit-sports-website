@@ -1260,3 +1260,5 @@ const _mnavBrand=brandHtml;brandHtml=function(html){return _mnav(_mnavBrand(html
 function _teamwearChip(h,path){if(typeof h!=="string")return h;if(path==="/products"||path==="/products/")h=h.replace(/(Teamwear(?:<!--[^>]*-->|\s|<[^>]+>){0,4}?)12(<\/)/i,"$110$2");return h;}
 const _teamwearChipPadel=padelHtml;padelHtml=function(html,path){return _teamwearChip(_teamwearChipPadel(html,path),path);};
 const _teamwearChipBrand=brandHtml;brandHtml=function(html){return _teamwearChip(_teamwearChipBrand(html),"");};
+/* send() runs brandHtml after padelHtml, and the brand chain re-applies the Accessories rewrite, so apply the same Teamwear correction as the last brand step too (brandHtml has no path; the Teamwear count is 10 site-wide). */
+const _teamwearChipBrand2=brandHtml;brandHtml=function(html){return _teamwearChip(_teamwearChipBrand2(html),"/products");};
