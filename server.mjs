@@ -1256,3 +1256,7 @@ const _mnavJs='<script data-akit-mobile-nav-js="1">(function(){function close(b,
 function _mnav(h){if(typeof h!=="string"||h.indexOf("md-nav")<0)return h;if(h.indexOf("data-akit-mobile-nav")<0&&h.indexOf("</head>")>=0)h=h.replace("</head>",_mnavCss+"</head>");if(h.indexOf("data-akit-mobile-nav-js")<0&&h.indexOf("</body>")>=0)h=h.replace("</body>",_mnavJs+"</body>");return h;}
 const _mnavPadel=padelHtml;padelHtml=function(html,path){return _mnav(_mnavPadel(html,path));};
 const _mnavBrand=brandHtml;brandHtml=function(html){return _mnav(_mnavBrand(html));};
+/* Teamwear chip count fix 2027-01-01: the broad Accessories 10->12 rewrite above also turned the /products Teamwear filter chip (10) into 12, because the following Gear/accessories chip sits within its 300-char window. Teamwear is 10 (All 41 = Padel 8 + Hockey 11 + Teamwear 10 + Gear/Accessories 12), so restore only that chip on /products. Undo: revert this commit. */
+function _teamwearChip(h,path){if(typeof h!=="string")return h;if(path==="/products"||path==="/products/")h=h.replace(/(Teamwear(?:<!--[^>]*-->|\s|<[^>]+>){0,4}?)12(<\/)/i,"$110$2");return h;}
+const _teamwearChipPadel=padelHtml;padelHtml=function(html,path){return _teamwearChip(_teamwearChipPadel(html,path),path);};
+const _teamwearChipBrand=brandHtml;brandHtml=function(html){return _teamwearChip(_teamwearChipBrand(html),"");};
