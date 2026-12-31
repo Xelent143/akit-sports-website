@@ -1262,3 +1262,7 @@ const _teamwearChipPadel=padelHtml;padelHtml=function(html,path){return _teamwea
 const _teamwearChipBrand=brandHtml;brandHtml=function(html){return _teamwearChip(_teamwearChipBrand(html),"");};
 /* send() runs brandHtml after padelHtml, and the brand chain re-applies the Accessories rewrite, so apply the same Teamwear correction as the last brand step too (brandHtml has no path; the Teamwear count is 10 site-wide). */
 const _teamwearChipBrand2=brandHtml;brandHtml=function(html){return _teamwearChip(_teamwearChipBrand2(html),"/products");};
+/* The server rewrite alone did not change the live chip (hydration and the live-fix scripts rewrite counts in the DOM), so also fix it in the DOM like the live-fix scripts above. */
+const _teamwearChipJs='<script data-akit-teamwear-chip>(function(){function fix(){document.querySelectorAll("button").forEach(function(b){if(/^\\s*teamwear\\s*12\\s*$/i.test(b.textContent)){b.querySelectorAll("*").forEach(function(e){if(e.children.length===0&&e.textContent.trim()==="12")e.textContent="10";});}});}fix();var c=0;var iv=setInterval(function(){fix();if(++c>60)clearInterval(iv);},500);})();<'+"/script>";
+function _teamwearChipLive(h,path){if(typeof h!=="string")return h;if((path==="/products"||path==="/products/")&&!h.includes("data-akit-teamwear-chip")&&h.includes("</body>"))h=h.replace("</body>",_teamwearChipJs+"</body>");return h;}
+const _teamwearChipLivePadel=padelHtml;padelHtml=function(html,path){return _teamwearChipLive(_teamwearChipLivePadel(html,path),path);};
