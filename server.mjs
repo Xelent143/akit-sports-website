@@ -765,7 +765,7 @@ padelHtml = function (html, path) { return _indexableProductHtml(_indexablePadel
 function _teamwearHtml(html,path){
 try{
 if(typeof html!=="string")return html;
-const isProduct=/^\/products\/(?:teamwear\/[a-z0-9-]+|accessories\/padel-(?:match|training|club)-ball)$/.test(path||"");
+const isProduct=/^\/products\/(?:teamwear\/[a-z0-9-]+|accessories\/padel-ball)$/.test(path||"");
 const isList=path==="/products/teamwear";
 if(!isProduct&&!isList){if(/^\/products\/[a-z0-9-]+\/[a-z0-9-]+$/.test(path||"")&&html.includes("akit-gallery")&&!html.includes("data-gallery-keys")){const ks='<script data-gallery-keys>(function(){function ready(f){document.readyState==="loading"?document.addEventListener("DOMContentLoaded",f):f();}ready(function(){var g=document.querySelector(".akit-gallery");if(!g)return;var main=g.querySelector("img[data-main]")||g.querySelector("img");var thumbs=[].slice.call(g.querySelectorAll("button[aria-label^=Show]"));if(!main||thumbs.length<2)return;var views=thumbs.map(function(b){var i=b.querySelector("img");return{src:(i&&(i.getAttribute("data-full")||i.src))||"",alt:(i&&i.alt)||""};});var idx=Math.max(0,views.findIndex(function(v){return main.src&&v.src&&main.src.indexOf(v.src.split("/").pop().split("?")[0])>-1;}));thumbs.forEach(function(b,i){b.addEventListener("click",function(){idx=i;});});document.addEventListener("keydown",function(e){if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;if(document.querySelector(".tw-lb.open"))return;var r=g.getBoundingClientRect();if(r.bottom<=0||r.top>=window.innerHeight)return;idx=(idx+(e.key==="ArrowRight"?1:-1)+views.length)%views.length;main.removeAttribute("srcset");main.removeAttribute("sizes");main.src=views[idx].src;if(views[idx].alt)main.alt=views[idx].alt;thumbs.forEach(function(b,j){b.setAttribute("aria-pressed",j===idx?"true":"false");});e.preventDefault();},true);});})();<'+'/script>';return html.replace(/<\/body>/i,ks+'</body>');}return html;}
 let out=html.replace(/<img\b[^>]*\bdata-(?:main|full)="[^"]*"[^>]*>/gi,function(tag){return tag.replace(/\s(?:srcset|sizes)="[^"]*"/gi,"");});
@@ -857,91 +857,30 @@ return _teeBackSend(res,status,body,headers);
 const _teeBackPadel=padelHtml;
 padelHtml=function(html,path){return _teeBackPadel(html,path).replace(/akit-padel-tech-tee-02-back\.webp(\?v=[^"'\s)]*)?/g,'akit-padel-tech-tee-02-back.webp?v=20261231-clean4');};
 
-/* Padel balls (Match / Training / Club) in Accessories > Balls.
-   AKIT-branded black/red artwork generated as SVG -> WebP via sharp (no
-   third-party logos). Product pages clone the hockey ball template and use
-   the teamwear gallery preview (thumbs, arrows, lightbox zoom). */
+/* Padel Ball in Accessories > Balls. Single product, one view
+   (Asad 2026-12-31): supplied photo, no logo edit.
+   Image: site/assets/products/akit-padel-ball-01-front.webp
+   Product page clones the hockey ball template. */
 const _pbProducts={
-'padel-match-ball':{name:'Padel Match Ball',label:'MATCH',type:'Pressurised',use:'Match & tournament play',pack:'3-ball pressurised tube',desc:'Pressurised tournament padel ball with a consistent bounce, durable felt and AKIT branding, supplied in a black/red 3-ball tube for clubs, retailers and private label.'},
-'padel-training-ball':{name:'Padel Training Ball',label:'TRAINING',type:'Pressurised · durable felt',use:'Training & academy sessions',pack:'3-ball tube / 12-ball pack',desc:'Hard-wearing training padel ball built for daily academy and coaching sessions, with AKIT branding and black/red packaging for clubs and private label.'},
-'padel-club-ball':{name:'Padel Club Ball',label:'CLUB',type:'Pressurised',use:'Club & league play',pack:'3-ball tube / club carton',desc:'Reliable club and league padel ball with a steady bounce and durable felt, AKIT branded in black/red tubes for clubs, retailers and private label.'}
+'padel-ball':{name:'Padel Ball',label:'PADEL',type:'Padel ball',use:'Club, league & training play',pack:'Confirmed in your quote',desc:'Padel ball for club, league and training play, supplied for clubs, retailers and private label. Custom branding and packaging are confirmed in your quote.'}
 };
-const _pbViews=['hero','racket','detail','packaging','specification','court'];
-const _pbViewNames={hero:'front view',racket:'with AKIT padel racket',detail:'ball detail',packaging:'packaging view',specification:'specification view',court:'court view'};
-function _pbBall(cx,cy,r,label){
-const id='c'+cx+'_'+cy+'_'+r;
-return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>`+
-`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#ballG)"/>`+
-`<g clip-path="url(#${id})" fill="none" stroke="#f4f6d8" stroke-width="${Math.max(3,r*0.045)}" opacity="0.9">`+
-`<path d="M ${cx-r} ${cy-r*0.55} Q ${cx} ${cy+r*0.15} ${cx+r} ${cy-r*0.55}"/>`+
-`<path d="M ${cx-r} ${cy+r*0.62} Q ${cx} ${cy-r*0.08} ${cx+r} ${cy+r*0.62}"/></g>`+
-`<ellipse cx="${cx-r*0.36}" cy="${cy-r*0.42}" rx="${r*0.34}" ry="${r*0.18}" fill="#ffffff" opacity="0.35" transform="rotate(-24 ${cx-r*0.36} ${cy-r*0.42})"/>`+
-`<text x="${cx}" y="${cy+r*0.10}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${r*0.34}" font-weight="900" font-style="italic" letter-spacing="1" fill="#111111">AKIT</text>`+
-`<path d="M ${cx+r*0.30} ${cy-r*0.28} l ${r*0.16} ${r*0.30} l ${-r*0.10} 0 l ${-r*0.08} ${-r*0.16} l ${-r*0.12} ${r*0.16} l ${-r*0.09} 0 z" fill="#d90429"/>`+
-`<text x="${cx}" y="${cy+r*0.34}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${r*0.15}" font-weight="700" letter-spacing="3" fill="#222222">${label}</text>`;
-}
-function _pbTube(x,y,w,h,label){
-const bw=w*0.62;
-return `<ellipse cx="${x+w/2}" cy="${y+h+14}" rx="${w*0.62}" ry="16" fill="#000" opacity="0.45"/>`+
-`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>`+
-`<clipPath id="tube${x}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18"/></clipPath><g clip-path="url(#tube${x})">`+
-_pbBall(x+w/2,y+bw*0.58,bw/2,label)+_pbBall(x+w/2,y+bw*1.52,bw/2,label)+_pbBall(x+w/2,y+bw*2.46,bw/2,label)+`</g>`+
-`<rect x="${x-6}" y="${y-16}" width="${w+12}" height="30" rx="10" fill="#d90429"/>`+
-`<rect x="${x}" y="${y+h*0.62}" width="${w}" height="${h*0.38}" fill="#0b0b0d"/>`+
-`<rect x="${x}" y="${y+h*0.62}" width="${w}" height="8" fill="#d90429"/>`+
-`<text x="${x+w/2}" y="${y+h*0.62+52}" text-anchor="middle" font-family="Arial, sans-serif" font-size="40" font-weight="900" font-style="italic" fill="#ffffff">AKIT</text>`+
-`<text x="${x+w/2}" y="${y+h*0.62+84}" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="3" fill="#ff3355">PADEL ${label}</text>`+
-`<text x="${x+w/2}" y="${y+h-18}" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" letter-spacing="2" fill="#cccccc">3 BALLS</text>`;
-}
-function _pbRacket(cx,cy,s,rot){
-let holes='';
-for(let row=0;row<9;row++)for(let col=0;col<7;col++){const hx=-72+col*24+(row%2?12:0),hy=-150+row*30;if((hx*hx)/(95*95)+(hy*hy)/(165*165)<0.82)holes+=`<circle cx="${hx}" cy="${hy}" r="6.5" fill="#050506"/>`;}
-return `<g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${s})">`+
-`<path d="M0 -185 C 78 -185 112 -118 104 -38 C 97 34 58 92 24 128 L 18 128 L 18 205 L -18 205 L -18 128 L -24 128 C -58 92 -97 34 -104 -38 C -112 -118 -78 -185 0 -185 Z" fill="#141416" stroke="#d90429" stroke-width="7"/>`+holes+
-`<path d="M-104 -38 C -60 -78 60 -78 104 -38" fill="none" stroke="#d90429" stroke-width="5" opacity="0.8"/>`+
-`<text x="0" y="112" text-anchor="middle" font-family="Arial, sans-serif" font-size="27" font-weight="900" font-style="italic" fill="#ffffff">AKIT</text>`+
-`<rect x="-18" y="150" width="36" height="58" fill="#d90429"/><rect x="-18" y="168" width="36" height="7" fill="#0b0b0d"/><rect x="-18" y="186" width="36" height="7" fill="#0b0b0d"/></g>`;
-}
-function _pbSvg(p,view){
-const L=p.label;
-const head=`<svg width="1000" height="800" xmlns="http://www.w3.org/2000/svg"><defs>`+
-`<radialGradient id="bg" cx="50%" cy="34%" r="85%"><stop offset="0" stop-color="#2a2a2e"/><stop offset="0.55" stop-color="#131315"/><stop offset="1" stop-color="#070708"/></radialGradient>`+
-`<radialGradient id="ballG" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#eef36a"/><stop offset="0.55" stop-color="#d7e021"/><stop offset="1" stop-color="#8f9c0d"/></radialGradient></defs>`+
-`<rect width="1000" height="800" fill="url(#bg)"/><path d="M0 640 L1000 520 L1000 800 L0 800 Z" fill="#0d0d0f"/><path d="M0 640 L1000 520" stroke="#d90429" stroke-width="5"/>`;
-const title=(t,s)=>`<text x="60" y="92" font-family="Arial, sans-serif" font-size="54" font-weight="900" font-style="italic" fill="#ffffff">AKIT <tspan fill="#ff3355">${t}</tspan></text><text x="62" y="130" font-family="Arial, sans-serif" font-size="21" letter-spacing="4" fill="#bbbbbb">${s}</text>`;
-let body='';
-if(view==='hero')body=title('PADEL '+L,'PRESSURISED BALLS · 3-BALL TUBE')+_pbTube(360,190,220,500,L)+_pbBall(245,610,105,L)+_pbBall(730,625,92,L)+_pbBall(815,520,58,L);
-else if(view==='racket')body=title('PADEL '+L,'WITH AKIT PADEL RACKET')+_pbRacket(430,420,1.35,-14)+_pbBall(735,585,112,L)+_pbBall(845,455,66,L)+_pbBall(660,690,58,L);
-else if(view==='detail')body=title('PADEL '+L,'DURABLE FELT · AKIT LOGO')+`<ellipse cx="500" cy="700" rx="300" ry="34" fill="#000" opacity="0.5"/>`+_pbBall(500,430,265,L);
-else if(view==='packaging')body=title('PADEL '+L,'BLACK / RED PACKAGING')+_pbTube(180,190,205,500,L)+_pbTube(425,160,230,530,L)+_pbTube(695,190,205,500,L);
-else if(view==='court')body=title('PADEL '+L,'CLUB · LEAGUE · TRAINING')+`<path d="M90 720 L360 430 L640 430 L910 720 Z" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.55"/><path d="M90 720 L910 720 M360 430 L640 430 M500 430 L500 720" stroke="#ffffff" stroke-width="3" opacity="0.4"/><rect x="330" y="405" width="340" height="42" fill="none" stroke="#ff3355" stroke-width="4"/>`+_pbRacket(255,500,0.95,-18)+_pbBall(610,610,92,L)+_pbBall(760,540,62,L)+_pbBall(500,690,54,L);
-else body=`<rect x="70" y="70" width="860" height="660" rx="22" fill="#101012" stroke="#333"/><rect x="70" y="70" width="860" height="12" fill="#d90429"/>`+title('PADEL '+L,'SPECIFICATION')+_pbBall(790,300,105,L)+[['Type',p.type],['Use',p.use],['Felt','Durable woven felt'],['Core','Pressurised rubber core'],['Packaging',p.pack],['Branding','AKIT logo · private label']].map(function(r,i){const y=245+i*72;return `<text x="110" y="${y}" font-family="Arial, sans-serif" font-size="21" letter-spacing="2" fill="#999999">${r[0].toUpperCase()}</text><text x="110" y="${y+34}" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#ffffff">${r[1]}</text><path d="M110 ${y+48} L640 ${y+48}" stroke="#2c2c30" stroke-width="2"/>`;}).join('');
-return head+body+'</svg>';
-}
-const _pbImgCache=new Map();
-async function _pbImage(slug,view){
-const key=slug+'/'+view;if(_pbImgCache.has(key))return _pbImgCache.get(key);
-const sharp=await _respSharp();if(!sharp)throw new Error('sharp_unavailable');
-const out=await sharp(Buffer.from(_pbSvg(_pbProducts[slug],view))).webp({quality:90}).toBuffer();
-_pbImgCache.set(key,out);return out;
-}
 let _pbTemplate=null;
 async function _pbPage(slug){
 if(!_pbTemplate){const f=await fileFor('/products/accessories/hockey-match-ball');if(!f)throw new Error('template_not_found');_pbTemplate=(await readFile(f)).toString('utf8');}
 const p=_pbProducts[slug];
-const imgs=_pbViews.map(function(v,i){return '/assets/products/akit-'+slug+'-0'+(i+1)+'-'+v+'.webp';});
+const img='/assets/products/akit-padel-ball-01-front.webp';
 const gallery='<figure class="akm-pdp-media akit-gallery" style="position:relative;margin:0">'+
-'<img data-main src="'+imgs[0]+'" alt="AKIT '+p.name+' '+_pbViewNames[_pbViews[0]]+'" width="1000" height="800" style="width:100%;height:auto;display:block" />'+
-'<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px">'+
-imgs.map(function(src,i){return '<button type="button" aria-label="Show '+_pbViewNames[_pbViews[i]]+'" style="padding:0;border:1px solid #333;background:#111;cursor:pointer"><img data-full="'+src+'" src="'+src+'" alt="AKIT '+p.name+' '+_pbViewNames[_pbViews[i]]+'" loading="lazy" style="width:100%;height:100%;object-fit:contain;display:block" /></button>';}).join('')+
-'</div><span class="akm-pdp-tag">Balls</span></figure>';
+'<img data-main src="'+img+'" alt="AKIT Padel Ball front view - private label OEM" width="1024" height="1024" style="width:100%;height:auto;display:block" />'+
+'<span class="akm-pdp-tag">Balls</span></figure>';
 let html=_pbTemplate
 .replace(/<figure class="akm-pdp-media">[\s\S]*?<\/figure>/,gallery)
-.replace(/https:\/\/akitsports\.com\/assets\/products\/hockey-match-ball\.webp/g,'https://akitsports.com'+imgs[0])
+.replace(/https:\/\/akitsports\.com\/assets\/products\/hockey-match-ball\.webp/g,'https://akitsports.com'+img)
 .replace(/Hockey Match Ball/g,p.name)
 .replace(/hockey-match-ball/g,slug)
 .replace(/Dimpled match ball with a consistent bounce, supplied in singles or boxes for clubs, retailers and private label\./g,p.desc)
-.replace('Accessories / Balls / Hockey','Accessories / Balls / Padel')
+.split('Accessories / Balls / Hockey').join('Accessories / Balls / Padel')
+.replace(/Hockey match ball for consistent roll on water-based and sand-dressed turf\./g,p.desc)
+.replace(/Dimpled match ball for consistent roll on water-based and sand-dressed turf\./g,p.desc)
 .replace('>Surface<','>Type<').replace('>Surface<','>Type<')
 .replace(/Dimpled/g,p.type).replace(/Match play/g,p.use).replace(/Singles or boxes/g,p.pack)
 .replace(/product_accessories_hockey_match_ball/g,'product_accessories_'+slug.replace(/-/g,'_'));
@@ -949,21 +888,21 @@ return padelHtml(html,'/products/accessories/'+slug);
 }
 function _pbListing(html,path){
 try{
-if(!/^\/products\/accessories(?:\/c\/[a-z-]+)?$/.test(path||'')||html.includes('padel-match-ball'))return html;
+if(!/^\/products\/accessories(?:\/c\/[a-z-]+)?$/.test(path||'')||html.includes('/products/accessories/padel-ball"'))return html;
 const cards=Object.keys(_pbProducts).map(function(slug){const p=_pbProducts[slug];
-return '<article class="md-sp" data-akm-subs="balls" data-akm-text="'+p.name.toLowerCase()+' padel ball balls pressurised tube akit" data-akm-sport="padel" data-akm-level="">'+
+return '<article class="md-sp" data-akm-subs="balls" data-akm-text="'+p.name.toLowerCase()+' padel ball balls akit" data-akm-sport="padel" data-akm-level="">'+
 '<a class="md-sp-media" href="/products/accessories/'+slug+'" aria-label="View '+p.name+'">'+
-'<img src="/assets/products/akit-'+slug+'-01-hero.webp" alt="AKIT '+p.name+' in black and red tube" loading="lazy" decoding="async" />'+
-'<span class="md-sp-tag">Balls</span><span class="md-sp-peek">View product →</span></a>'+
+'<img src="/assets/products/akit-padel-ball-01-front.webp" alt="AKIT Padel Ball front view - private label OEM" loading="lazy" decoding="async" />'+
+'<span class="md-sp-tag">Balls</span><span class="md-sp-peek">View product \u2192</span></a>'+
 '<div class="md-sp-body"><div class="md-sp-top"><h3>'+p.name+'</h3><span class="md-sp-code">'+p.label+'</span></div>'+
 '<p>'+p.desc+'</p><dl class="md-sp-specs"><div><dt>Type</dt><dd>'+p.type+'</dd></div><div><dt>Use</dt><dd>'+p.use+'</dd></div><div><dt>Packaging</dt><dd>'+p.pack+'</dd></div></dl>'+
 '<div class="md-sp-foot"><a href="/products/accessories/'+slug+'">Details</a><a href="/contact?product='+slug+'">Quote</a></div></div></article>';}).join('');
 let out=html.replace(/(<article[^>]*data-akm-text="hockey training ball[\s\S]*?<\/article>)/,'$1'+cards);
-out=out.replace('Accessories / 10 models','Accessories / 13 models')
-.replace('<dd>10</dd>','<dd>13</dd>')
-.replace('data-xs-i1="">10</i>','data-xs-i1="">13</i>')
-.replace('data-xs-i3="">2</i>','data-xs-i3="">5</i>')
-.replace('>2 models<','>5 models<');
+out=out.replace('Accessories / 10 models','Accessories / 11 models')
+.replace('<dd>10</dd>','<dd>11</dd>')
+.replace('data-xs-i1="">10</i>','data-xs-i1="">11</i>')
+.replace('data-xs-i3="">2</i>','data-xs-i3="">3</i>')
+.replace('>2 models<','>3 models<');
 return out;
 }catch{return html;}
 }
@@ -974,10 +913,8 @@ send=function(res,status,body,headers){
 try{
 const req=res&&res.req;const url=req&&req.url?new URL(req.url,'http://local'):null;
 if(url&&(req.method==='GET'||req.method==='HEAD')){
-const page=url.pathname.match(/^\/products\/accessories\/(padel-(?:match|training|club)-ball)$/);
-const img=url.pathname.match(/^\/assets\/products\/akit-(padel-(?:match|training|club)-ball)-0[1-6]-(hero|racket|detail|packaging|specification|court)\.webp$/);
+const page=url.pathname.match(/^\/products\/accessories\/(padel-ball)$/);
 if(page){_pbPage(page[1]).then(function(out){_pbSend(res,200,req.method==='HEAD'?'':out,{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=300'});}).catch(function(){_pbSend(res,status,body,headers);});return;}
-if(img){_pbImage(img[1],img[2]).then(function(out){_pbSend(res,200,req.method==='HEAD'?'':out,{'content-type':'image/webp','content-length':String(out.length),'cache-control':'public, max-age=31536000, immutable'});}).catch(function(){_pbSend(res,status,body,headers);});return;}
 }
 }catch{}
 return _pbSend(res,status,body,headers);
