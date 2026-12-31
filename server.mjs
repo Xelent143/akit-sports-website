@@ -923,8 +923,9 @@ return _pbSend(res,status,body,headers);
 };
 
 
-/* Padel End Caps in Accessories > Grips & Overgrips (Asad 2026-12-31):
-   supplied photos, embossed AKIT front + holographic AKIT cord detail. */
+/* Padel End Caps as its own Accessories category (Asad 2026-12-31):
+   not Balls, not Grips & Overgrips. Supplied photos, embossed AKIT
+   front + holographic AKIT cord detail. */
 const _ec={name:'Padel End Caps',label:'PADEL',type:'Racket end cap',use:'Custom logo branding',pack:'Confirmed in your quote',desc:'Padel racket end caps with embossed or printed custom logo branding, supplied for racket brands, clubs, retailers and private label. Logo finish and packaging are confirmed in your quote.'};
 let _ecTemplate=null;
 async function _ecPage(){
@@ -935,13 +936,13 @@ const gallery='<figure class="akm-pdp-media akit-gallery" style="position:relati
 '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px">'+
 '<button type="button" aria-label="Show embossed logo front view" aria-pressed="true"><img data-full="'+img1+'" src="'+img1+'" alt="AKIT Padel End Caps embossed logo front view - private label OEM" loading="lazy" /></button>'+
 '<button type="button" aria-label="Show holographic logo cord detail view" aria-pressed="false"><img data-full="'+img2+'" src="'+img2+'" alt="AKIT Padel End Caps holographic logo cord detail view - private label OEM" loading="lazy" /></button>'+
-'</div><span class="akm-pdp-tag">Grips &amp; Overgrips</span></figure>';
+'</div><span class="akm-pdp-tag">Padel End Caps</span></figure>';
 let html=_ecTemplate
 .replace(/<figure class="akm-pdp-media">[\s\S]*?<\/figure>/,gallery)
 .replace(/https:\/\/akitsports\.com\/assets\/products\/hockey-match-ball\.webp/g,'https://akitsports.com'+img1)
 .replace(/Hockey Match Ball/g,_ec.name)
 .replace(/hockey-match-ball/g,'padel-end-caps')
-.split('Accessories / Balls / Hockey').join('Accessories / Grips &amp; Overgrips / Padel')
+.split('Accessories / Balls / Hockey').join('Accessories / Padel End Caps')
 .replace(/Dimpled match ball with a consistent bounce, supplied in singles or boxes for clubs, retailers and private label\./g,_ec.desc)
 .replace(/Hockey match ball for consistent roll on water-based and sand-dressed turf\./g,_ec.desc)
 .replace(/Dimpled match ball for consistent roll on water-based and sand-dressed turf\./g,_ec.desc)
@@ -953,15 +954,21 @@ return padelHtml(html,'/products/accessories/padel-end-caps');
 function _ecListing(html,path){
 try{
 if(!/^\/products\/accessories(?:\/c\/[a-z-]+)?$/.test(path||'')||html.includes('/products/accessories/padel-end-caps"'))return html;
-const card='<article class="md-sp" data-akm-subs="grips-overgrips" data-akm-text="padel end caps racket end cap custom logo embossed akit accessories grips overgrips" data-akm-sport="padel" data-akm-level="">'+
+const card='<article class="md-sp" data-akm-subs="padel-end-caps" data-akm-text="padel end caps racket end cap custom logo embossed printed akit accessories" data-akm-sport="padel" data-akm-level="">'+
 '<a class="md-sp-media" href="/products/accessories/padel-end-caps" aria-label="View Padel End Caps">'+
 '<img src="/assets/products/akit-padel-end-caps-01-front.webp" alt="AKIT Padel End Caps embossed logo front view - private label OEM" loading="lazy" decoding="async" />'+
-'<span class="md-sp-tag">Grips &amp; Overgrips</span><span class="md-sp-peek">View product \u2192</span></a>'+
+'<span class="md-sp-tag">Padel End Caps</span><span class="md-sp-peek">View product \u2192</span></a>'+
 '<div class="md-sp-body"><div class="md-sp-top"><h3>Padel End Caps</h3><span class="md-sp-code">PADEL</span></div>'+
 '<p>'+_ec.desc+'</p><dl class="md-sp-specs"><div><dt>Type</dt><dd>'+_ec.type+'</dd></div><div><dt>Use</dt><dd>'+_ec.use+'</dd></div><div><dt>Packaging</dt><dd>'+_ec.pack+'</dd></div></dl>'+
 '<div class="md-sp-foot"><a href="/products/accessories/padel-end-caps">Details</a><a href="/contact?product=padel-end-caps">Quote</a></div></div></article>';
-let out=html.replace(/(<article[^>]*data-akm-text="padel overgrip pack[\s\S]*?<\/article>)/,'$1'+card);
+let out=html.replace(/(<article[^>]*data-akm-text="mini racket keyring[\s\S]*?<\/article>)/,'$1'+card);
 if(out===html)out=html.replace(/(<article[^>]*data-akm-text="hockey training ball[\s\S]*?<\/article>)/,'$1'+card);
+const range='<a class="akm-range" href="/products/accessories/c/padel-end-caps#models" data-akm-pick-sub="padel-end-caps"><span class="akm-range-media"><img src="/assets/products/akit-padel-end-caps-01-front.webp" alt="AKIT Padel End Caps embossed logo front view - private label OEM" loading="lazy"/><span class="akm-range-count">1 model</span></span><span class="akm-range-body"><span class="akm-range-t">Padel End Caps</span><span class="akm-range-b">Racket end caps with embossed or printed custom logo branding for racket brands, clubs and private label.</span><span class="akm-range-go">View padel end caps <svg class="md-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></span></a>';
+if(!out.includes('data-akm-pick-sub="padel-end-caps"'))out=out.replace(/(<a class="akm-range akm-range--oem")/,range+'$1');
+const tab='<button type="button" data-akm-sub-tab="padel-end-caps" aria-pressed="false">Padel End Caps <i>1</i></button>';
+if(!out.includes('data-akm-sub-tab="padel-end-caps"'))out=out.replace(/(<button type="button" data-akm-sub-tab="keyrings"[\s\S]*?<\/button>)/,'$1'+tab);
+out=out.replace('data-xs="products-accessories.models.i1">10</i>','data-xs="products-accessories.models.i1">12</i>')
+.replace('data-xs="products-accessories.models.i3">2</i>','data-xs="products-accessories.models.i3">3</i>');
 out=out.replace('Accessories / 11 models','Accessories / 12 models')
 .replace('<dd>11</dd>','<dd>12</dd>')
 .replace('data-xs-i1="">11</i>','data-xs-i1="">12</i>');
@@ -998,7 +1005,7 @@ function _allListing(html,path){
 try{
 if(!/^\/(?:products|shop)\/?$/.test(path||'')||html.includes('/products/accessories/padel-ball"'))return html;
 const cards=_allCard({slug:'padel-ball',name:'Padel Ball',no:'40',subs:'balls',tag:'Balls',img:'/assets/products/akit-padel-ball-01-front.webp',desc:_pbProducts['padel-ball'].desc,type:_pbProducts['padel-ball'].type,use:_pbProducts['padel-ball'].use,text:'padel ball balls club league training private label accessories padel akit'})
-+_allCard({slug:'padel-end-caps',name:'Padel End Caps',no:'41',subs:'grips-overgrips',tag:'Grips &amp; Overgrips',img:'/assets/products/akit-padel-end-caps-01-front.webp',desc:_ec.desc,type:_ec.type,use:_ec.use,text:'padel end caps racket end cap custom logo embossed printed grips overgrips accessories padel akit'});
++_allCard({slug:'padel-end-caps',name:'Padel End Caps',no:'41',subs:'padel-end-caps',tag:'Padel End Caps',img:'/assets/products/akit-padel-end-caps-01-front.webp',desc:_ec.desc,type:_ec.type,use:_ec.use,text:'padel end caps racket end cap custom logo embossed printed accessories padel akit'});
 let out=html.replace(/(<article[^>]*data-akm-text="hockey training ball[\s\S]*?<\/article>)/,'$1'+cards);
 if(out===html)return html;
 out=out.replace('All <i>39</i>','All <i>41</i>')
