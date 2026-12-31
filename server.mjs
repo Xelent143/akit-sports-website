@@ -931,11 +931,11 @@ let _ecTemplate=null;
 async function _ecPage(){
 if(!_ecTemplate){const f=await fileFor('/products/accessories/hockey-match-ball');if(!f)throw new Error('template_not_found');_ecTemplate=(await readFile(f)).toString('utf8');}
 const img1='/assets/products/akit-padel-end-caps-01-front.webp',img2='/assets/products/akit-padel-end-caps-02-detail.webp';
-const gallery='<figure class="akm-pdp-media akit-gallery" style="position:relative;margin:0">'+
-'<img data-main src="'+img1+'" alt="AKIT Padel End Caps embossed logo front view - private label OEM" width="1000" height="1333" style="width:100%;height:auto;display:block" />'+
+const gallery='<figure class="akm-pdp-media akit-gallery" style="position:relative;margin:0;background:#fff">'+
+'<img data-main src="'+img1+'" alt="AKIT Padel End Caps embossed logo front view - private label OEM" width="1000" height="1333" style="width:100%;height:auto;display:block;object-fit:cover!important;background:#fff!important" />'+
 '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px">'+
-'<button type="button" aria-label="Show embossed logo front view" aria-pressed="true"><img data-full="'+img1+'" src="'+img1+'" alt="AKIT Padel End Caps embossed logo front view - private label OEM" loading="lazy" /></button>'+
-'<button type="button" aria-label="Show holographic logo cord detail view" aria-pressed="false"><img data-full="'+img2+'" src="'+img2+'" alt="AKIT Padel End Caps holographic logo cord detail view - private label OEM" loading="lazy" /></button>'+
+'<button type="button" aria-label="Show embossed logo front view" aria-pressed="true"><img data-full="'+img1+'" src="'+img1+'" alt="AKIT Padel End Caps embossed logo front view - private label OEM" loading="lazy" style="object-fit:cover!important;background:#fff!important" /></button>'+
+'<button type="button" aria-label="Show holographic logo cord detail view" aria-pressed="false"><img data-full="'+img2+'" src="'+img2+'" alt="AKIT Padel End Caps holographic logo cord detail view - private label OEM" loading="lazy" style="object-fit:cover!important;background:#fff!important" /></button>'+
 '</div><span class="akm-pdp-tag">Padel End Caps</span></figure>';
 let html=_ecTemplate
 .replace(/<figure class="akm-pdp-media">[\s\S]*?<\/figure>/,gallery)
