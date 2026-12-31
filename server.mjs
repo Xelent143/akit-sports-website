@@ -1147,3 +1147,35 @@ const _fixLivePadel=padelHtml;
 padelHtml=function(html,path){return _fixLive(_fixLivePadel(html,path),path);};
 const _fixLiveBrand=brandHtml;
 brandHtml=function(html){return _fixLive(_fixLiveBrand(html),"/");};
+
+
+/* Live fixes follow-up: counts precede their labels in the markup
+   ("10 PRODUCTS / ACCESSORIES", "8 MODELS / TEAMWEAR") and the
+   replaced nav needs its spacing restored. Undo: revert. */
+function _fixLive2(html){
+ try{
+  if(typeof html!=="string")return html;
+  let h=html;
+  h=h.replace(/36((?:\s|<[^>]+>){0,80}?MODELS)/g,"24$1");
+  h=h.replace(/8((?:\s|<[^>]+>){0,80}?MODELS(?:(?!MODELS)[\s\S]){0,400}?TEAMWEAR)/g,"3$1");
+  h=h.replace(/10((?:\s|<[^>]+>){0,80}?PRODUCTS(?:(?!PRODUCTS)[\s\S]){0,400}?ACCESSORIES)/g,"12$1");
+  h=h.replace(/TEAMWEAR &amp; UNIFORMS((?:(?!<button)[\s\S]){0,200}?)8(<\/)/g,"TEAMWEAR &amp; UNIFORMS$13$2");
+  if(!h.includes("data-akit-live-fix2")&&h.includes("</body>")){
+   const css='<style data-akit-live-fix2>nav[aria-label="Main navigation"]{display:flex!important;gap:20px!important;flex-wrap:wrap;align-items:center;justify-content:center}nav[aria-label="Main navigation"] ul{display:flex!important;gap:20px!important;flex-wrap:wrap;align-items:center;margin:0;padding:0}nav[aria-label="Main navigation"] li{list-style:none}</style>';
+   const js='<script>(function(){'
+   +'function nodes(el){var out=[];var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode())out.push(n);return out;}'
+   +'function setNum(el,from,to){nodes(el).forEach(function(n){if(n.nodeValue.trim()===from)n.nodeValue=n.nodeValue.replace(from,to);else if(n.nodeValue.indexOf(from+" MODELS")>=0)n.nodeValue=n.nodeValue.replace(from+" MODELS",to+" MODELS");else if(n.nodeValue.indexOf(from+" PRODUCTS")>=0)n.nodeValue=n.nodeValue.replace(from+" PRODUCTS",to+" PRODUCTS");else if(n.nodeValue.indexOf("ALL "+from)>=0)n.nodeValue=n.nodeValue.replace("ALL "+from,"ALL "+to);});}'
+   +'function fix(){document.querySelectorAll("a").forEach(function(a){var t=a.textContent||"";if(/ACCESSORIES/.test(t)&&/10\\s*PRODUCTS/.test(t))setNum(a,"10","12");if(/36/.test(t)&&/MODELS/.test(t))setNum(a,"36","24");});'
+   +'document.querySelectorAll("h1,h2,h3,p,span,div").forEach(function(el){if(el.children.length===0&&/36\\s*MODELS/.test(el.textContent))setNum(el,"36","24");});'
+   +'document.querySelectorAll("h2,h3").forEach(function(hd){if(hd.textContent.trim()==="TEAMWEAR"){var p=hd.parentElement;for(var i=0;i<3&&p;i++){if(/8\\s*MODELS/.test(p.textContent)){setNum(p,"8","3");break;}p=p.parentElement;}}});'
+   +'document.querySelectorAll("button").forEach(function(b){if(/TEAMWEAR/.test(b.textContent)&&/8\\s*$/.test(b.textContent.trim()))setNum(b,"8","3");});}'
+   +'fix();var c=0;var iv=setInterval(function(){fix();if(++c>25)clearInterval(iv);},400);})();<'+"/script>";
+   h=h.replace("</body>",css+js+"</body>");
+  }
+  return h;
+ }catch{return html;}
+}
+const _fixLive2Padel=padelHtml;
+padelHtml=function(html,path){return _fixLive2(_fixLive2Padel(html,path));};
+const _fixLive2Brand=brandHtml;
+brandHtml=function(html){return _fixLive2(_fixLive2Brand(html));};
