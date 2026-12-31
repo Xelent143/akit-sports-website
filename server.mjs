@@ -864,7 +864,7 @@ padelHtml=function(html,path){return _teeBackPadel(html,path).replace(/akit-pade
    Image: site/assets/products/akit-padel-ball-01-front.webp
    Product page clones the hockey ball template. */
 const _pbProducts={
-'padel-ball':{name:'Padel Ball',label:'PADEL',type:'Padel ball',use:'Club, league & training play',pack:'Confirmed in your quote',desc:'Padel ball for club, league and training play, supplied for clubs, retailers and private label. Custom branding and packaging are confirmed in your quote.'}
+'padel-ball':{name:'Padel Ball',label:'PADEL',type:'Padel ball',use:'Club, league & training play',pack:'Confirmed in your quote',desc:'Padel ball for club, league and training play, supplied for clubs, retailers and private label. Custom branding and packaging are confirmed in your quote.',blurb:'Padel ball for club, league and training play, with custom branding and packaging.'}
 };
 let _pbTemplate=null;
 async function _pbPage(slug){
@@ -892,13 +892,13 @@ function _pbListing(html,path){
 try{
 if(!/^\/products\/accessories(?:\/c\/[a-z-]+)?$/.test(path||'')||html.includes('/products/accessories/padel-ball"'))return html;
 const cards=Object.keys(_pbProducts).map(function(slug){const p=_pbProducts[slug];
-return '<article class="md-sp" data-akm-subs="balls" data-akm-text="'+p.name.toLowerCase()+' padel ball balls akit" data-akm-sport="padel" data-akm-level="">'+
-'<a class="md-sp-media" href="/products/accessories/'+slug+'" aria-label="View '+p.name+'">'+
-'<img src="/assets/products/akit-padel-ball-01-front.webp" alt="AKIT Padel Ball front view - private label OEM" loading="lazy" decoding="async" />'+
-'<span class="md-sp-tag">Balls</span><span class="md-sp-peek">View product \u2192</span></a>'+
-'<div class="md-sp-body"><div class="md-sp-top"><h3>'+p.name+'</h3><span class="md-sp-code">'+p.label+'</span></div>'+
-'<p>'+p.desc+'</p><dl class="md-sp-specs"><div><dt>Type</dt><dd>'+p.type+'</dd></div><div><dt>Use</dt><dd>'+p.use+'</dd></div><div><dt>Packaging</dt><dd>'+p.pack+'</dd></div></dl>'+
-'<div class="md-sp-foot"><a href="/products/accessories/'+slug+'">Details</a><a href="/contact?product='+slug+'">Quote</a></div></div></article>';}).join('');
+return '<article class="md-sp akm-sp" data-akm-item="true" data-akm-cat="accessories" data-akm-subs="balls" data-akm-text="'+p.name.toLowerCase()+' '+p.blurb.toLowerCase()+' accessories balls">'+
+'<a class="md-sp-open" href="/products/accessories/'+slug+'"><span class="md-sp-media">'+
+'<img src="/assets/products/akit-padel-ball-01-front.webp" alt="'+p.name+'" loading="lazy" width="600" height="600"/>'+
+'<span class="md-sp-tag">Balls</span><span class="md-sp-peek">View product +</span></span>'+
+'<span class="md-sp-body"><span class="md-sp-t">'+p.name+'</span><span class="md-sp-blurb">'+p.blurb+'</span>'+
+'<dl class="md-sp-specs"><div><dt>Type</dt><dd>'+p.type+'</dd></div><div><dt>Use</dt><dd>'+p.use+'</dd></div></dl></span></a>'+
+'<a class="md-sp-quote" href="/quote?product=product_accessories_'+slug.replace(/-/g,'_')+'#quote-form">Quote this <svg class="md-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></article>';}).join('');
 let out=html.replace(/(<article[^>]*data-akm-text="hockey training ball[\s\S]*?<\/article>)/,'$1'+cards);
 out=out.replace('Accessories / 10 models','Accessories / 11 models')
 .replace('<dd>10</dd>','<dd>11</dd>')
@@ -999,12 +999,12 @@ return '<article class="md-sp akm-sp" data-akm-cat="accessories" data-akm-item="
 '<span class="md-sp-no">'+o.no+'</span><span class="md-sp-tag">'+o.tag+'</span><span class="md-sp-peek">View product +</span></span>'+
 '<span class="md-sp-body"><span class="md-sp-t">'+o.name+'</span><span class="md-sp-blurb">'+o.desc+'</span>'+
 '<dl class="md-sp-specs"><div><dt>Type</dt><dd>'+o.type+'</dd></div><div><dt>Use</dt><dd>'+o.use+'</dd></div></dl></span></a>'+
-'<a class="md-sp-quote" href="/quote?product=product_accessories_'+o.slug.replace(/-/g,'_')+'#quote-form">Quote this</a></article>';
+'<a class="md-sp-quote" href="/quote?product=product_accessories_'+o.slug.replace(/-/g,'_')+'#quote-form">Quote this <svg class="md-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></article>';
 }
 function _allListing(html,path){
 try{
 if(!/^\/(?:products|shop)\/?$/.test(path||'')||html.includes('/products/accessories/padel-ball"'))return html;
-const cards=_allCard({slug:'padel-ball',name:'Padel Ball',no:'40',subs:'balls',tag:'Balls',img:'/assets/products/akit-padel-ball-01-front.webp',desc:_pbProducts['padel-ball'].desc,type:_pbProducts['padel-ball'].type,use:_pbProducts['padel-ball'].use,text:'padel ball balls club league training private label accessories padel akit'})
+const cards=_allCard({slug:'padel-ball',name:'Padel Ball',no:'40',subs:'balls',tag:'Balls',img:'/assets/products/akit-padel-ball-01-front.webp',desc:_pbProducts['padel-ball'].blurb,type:_pbProducts['padel-ball'].type,use:_pbProducts['padel-ball'].use,text:'padel ball balls club league training private label accessories padel akit'})
 +_allCard({slug:'padel-end-caps',name:'Padel End Caps',no:'41',subs:'padel-end-caps',tag:'Padel End Caps',img:'/assets/products/akit-padel-end-caps-01-front.webp',desc:_ec.desc,type:_ec.type,use:_ec.use,text:'padel end caps racket end cap custom logo embossed printed accessories padel akit'});
 let out=html.replace(/(<article[^>]*data-akm-text="hockey training ball[\s\S]*?<\/article>)/,'$1'+cards);
 if(out===html)return html;
