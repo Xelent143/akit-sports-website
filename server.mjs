@@ -1211,3 +1211,22 @@ const _fixLive3Padel=padelHtml;
 padelHtml=function(html,path){return _fixLive3(_fixLive3Padel(html,path));};
 const _fixLive3Brand=brandHtml;
 brandHtml=function(html){return _fixLive3(_fixLive3Brand(html));};
+
+
+/* Live fixes follow-up 3: /products range card reads "10 Accessories"
+   (no "products" word). Undo: revert. */
+function _fixLive4(html){
+ try{
+  if(typeof html!=="string")return html;
+  let h=html.replace(/10((?:(?!teamwear|sportswear)[\s\S]){0,300}?accessories)/gi,"12$1");
+  if(!h.includes("data-akit-live-fix4")&&h.includes("</body>")){
+   const js='<script data-akit-live-fix4>(function(){function fix(){document.querySelectorAll("a").forEach(function(a){var t=a.textContent||"";if(/10\\s*accessories/i.test(t)){var w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(n.nodeValue.trim()==="10")n.nodeValue=n.nodeValue.replace("10","12");else n.nodeValue=n.nodeValue.replace(/10(\\s*accessories)/i,"12$1");}}});}fix();var c=0;var iv=setInterval(function(){fix();if(++c>60)clearInterval(iv);},500);})();<'+"/script>";
+   h=h.replace("</body>",js+"</body>");
+  }
+  return h;
+ }catch{return html;}
+}
+const _fixLive4Padel=padelHtml;
+padelHtml=function(html,path){return _fixLive4(_fixLive4Padel(html,path));};
+const _fixLive4Brand=brandHtml;
+brandHtml=function(html){return _fixLive4(_fixLive4Brand(html));};
