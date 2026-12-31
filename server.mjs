@@ -1179,3 +1179,35 @@ const _fixLive2Padel=padelHtml;
 padelHtml=function(html,path){return _fixLive2(_fixLive2Padel(html,path));};
 const _fixLive2Brand=brandHtml;
 brandHtml=function(html){return _fixLive2(_fixLive2Brand(html));};
+
+
+/* Live fixes follow-up 2: DOM text is title-case (CSS uppercases it),
+   so count matching must be case-insensitive. Undo: revert. */
+function _fixLive3(html){
+ try{
+  if(typeof html!=="string")return html;
+  let h=html;
+  h=h.replace(/36((?:\s|<[^>]+>|3d\s*){0,20}?models)/gi,"24$1");
+  h=h.replace(/\ball(\s*(?:<!--[^>]*-->\s*)?)36\b/gi,"All$124");
+  h=h.replace(/8((?:\s|<[^>]+>){0,300}?models(?:(?!models)[\s\S]){0,600}?teamwear)/gi,"3$1");
+  h=h.replace(/10((?:\s|<[^>]+>){0,300}?products(?:(?!products)[\s\S]){0,600}?accessories)/gi,"12$1");
+  h=h.replace(/accessories \/ 10 models/gi,"Accessories / 12 models");
+  h=h.replace(/(teamwear(?:\s|&amp;|&)+uniforms(?:(?!<button)[\s\S]){0,300}?)8(<\/)/gi,"$13$2");
+  if(!h.includes("data-akit-live-fix3")&&h.includes("</body>")){
+   const js='<script data-akit-live-fix3>(function(){'
+   +'function nodes(el){var out=[];var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode())out.push(n);return out;}'
+   +'function setNum(el,from,to){nodes(el).forEach(function(n){var v=n.nodeValue;if(v.trim()===from)n.nodeValue=v.replace(from,to);else n.nodeValue=v.replace(new RegExp(from+"(\\\\s+(?:3d\\\\s+)?models)","i"),to+"$1").replace(new RegExp(from+"(\\\\s+products)","i"),to+"$1").replace(new RegExp("(all\\\\s+)"+from,"i"),"$1"+to);});}'
+   +'function fix(){document.querySelectorAll("a").forEach(function(a){var t=a.textContent||"";if(/accessories/i.test(t)&&/10\\s*products/i.test(t))setNum(a,"10","12");if(/36/.test(t)&&/models/i.test(t))setNum(a,"36","24");});'
+   +'document.querySelectorAll("h1,h2,h3,p,span,div").forEach(function(el){if(el.children.length===0&&/36\\s*(?:3d\\s*)?models/i.test(el.textContent))setNum(el,"36","24");});'
+   +'document.querySelectorAll("h2,h3").forEach(function(hd){if(/^teamwear$/i.test(hd.textContent.trim())){var p=hd.parentElement;for(var i=0;i<3&&p;i++){if(/8\\s*models/i.test(p.textContent)){setNum(p,"8","3");break;}p=p.parentElement;}}});'
+   +'document.querySelectorAll("button").forEach(function(b){if(/teamwear/i.test(b.textContent)&&/8\\s*$/.test(b.textContent.trim()))setNum(b,"8","3");});}'
+   +'fix();var c=0;var iv=setInterval(function(){fix();if(++c>60)clearInterval(iv);},500);})();<'+"/script>";
+   h=h.replace("</body>",js+"</body>");
+  }
+  return h;
+ }catch{return html;}
+}
+const _fixLive3Padel=padelHtml;
+padelHtml=function(html,path){return _fixLive3(_fixLive3Padel(html,path));};
+const _fixLive3Brand=brandHtml;
+brandHtml=function(html){return _fixLive3(_fixLive3Brand(html));};
