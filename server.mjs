@@ -1101,3 +1101,49 @@ const _dlStrip=function(h){if(typeof h!=="string")return h;h=h.replace(/<li><a[^
 const _dlPadel=padelHtml;padelHtml=function(html,path){let h=_dlPadel(html,path);return path&&path.startsWith("/catalog")?h:_dlStrip(h)};
 const _dlBrand=brandHtml;brandHtml=function(html){return _dlStrip(_dlBrand(html))};
 const _dlSitemap=sitemap;sitemap=async function(){let x=await _dlSitemap();return x.replace(/<url><loc>https:\/\/akitsports\.com\/catalog<\/loc>[\s\S]*?<\/url>\n?/g,"")};
+
+
+/* Live fixes 2026-12-31: counts + nav consistency (accessories 10->12,
+   customizer 36->24 models, teamwear 8->3, old nav -> new nav,
+   design-studio links stripped). Undo: revert this commit. */
+const _fixOldNav=["SHOP","PADEL","HOCKEY","TEAMWEAR","OEM","CONTACT"];
+const _fixNewNav=[["/products","PRODUCTS"],["/products/hockey-sticks","HOCKEY"],["/products/padel-rackets","PADEL"],["/products/teamwear","TEAMWEAR"],["/products/accessories","ACCESSORIES"],["/3d-customizer","3D CUSTOMIZER"],["/oem","OEM"],["/contact","CONTACT"]];
+function _fixLive(html,path){
+ try{
+  if(typeof html!=="string")return html;
+  let h=html;
+  h=h.replace(/<li[^>]*>\s*<a[^>]*href="\/(?:design-studio|catalog)"[^>]*>[\s\S]*?<\/a>\s*<\/li>/gi,"");
+  h=h.replace(/<a[^>]*href="\/design-studio"[^>]*>[\s\S]*?<\/a>/gi,"");
+  h=h.replace(/Accessories \/ 10 models/g,"Accessories / 12 models");
+  h=h.replace(/(ACCESSORIES(?:(?!PRODUCTS)[\s\S]){0,800}?)10(\s*(?:<!--[^>]*-->\s*)?PRODUCTS)/g,"$112$2");
+  h=h.replace(/\b36(\s*(?:<!--[^>]*-->\s*)?(?:3D\s*)?MODELS)\b/g,"24$1");
+  h=h.replace(/(TEAMWEAR(?:(?!MODELS)[\s\S]){0,400}?)8(\s*(?:<!--[^>]*-->\s*)?MODELS)/g,"$13$2");
+  h=h.replace(/(TEAMWEAR &amp; UNIFORMS(?:(?!<button)[\s\S]){0,200}?)8(<\/)/g,"$13$2");
+  h=h.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi,function(nav){
+   if(!/aria-label="Main navigation"/i.test(nav))return nav;
+   if(/ACCESSORIES/.test(nav)&&/3D CUSTOMIZER/.test(nav))return nav;
+   const open=nav.match(/^<nav\b[^>]*>/i)[0];
+   const first=nav.match(/<a\b[^>]*>/i);
+   const cls=first&&first[0].match(/\bclass="([^"]*)"/i);
+   const links=_fixNewNav.map(function(x){return '<a href="'+x[0]+'"'+(cls?' class="'+cls[1]+'"':"")+'>'+x[1]+"</a>";}).join("");
+   return open+links+"</nav>";
+  });
+  if(!h.includes("data-akit-live-fix")&&h.includes("</body>")){
+   const js='<script data-akit-live-fix>(function(){var NAV='+JSON.stringify(_fixNewNav)+';'
+   +'function fixNav(){document.querySelectorAll("nav").forEach(function(nav){var t=nav.textContent||"";if(nav.getAttribute("aria-label")!=="Main navigation")return;if(t.indexOf("ACCESSORIES")>=0&&t.indexOf("3D CUSTOMIZER")>=0)return;var first=nav.querySelector("a");var cls=first?first.className:"";nav.innerHTML="";NAV.forEach(function(x){var a=document.createElement("a");a.href=x[0];a.textContent=x[1];if(cls)a.className=cls;nav.appendChild(a);});});}'
+   +'function txt(el,from,to){if(!el)return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(n.nodeValue.indexOf(from)>=0)n.nodeValue=n.nodeValue.split(from).join(to);}}'
+   +'function fix(){fixNav();document.querySelectorAll("a[href=\\"/design-studio\\"],a[href=\\"/catalog\\"]").forEach(function(a){var li=a.closest("li");(li||a).remove();});'
+   +'txt(document.body,"36 MODELS","24 MODELS");txt(document.body,"36 3D MODELS","24 3D MODELS");txt(document.body,"Accessories / 10 models","Accessories / 12 models");'
+   +'document.querySelectorAll("a[href=\\"/products/accessories\\"]").forEach(function(a){var c=a.closest("article,li")||a;if(/10\\s*PRODUCTS/.test(c.textContent))txt(c,"10","12");});'
+   +'document.querySelectorAll("button").forEach(function(b){if(/TEAMWEAR/.test(b.textContent)&&/8\\s*$/.test(b.textContent.trim()))txt(b,"8","3");});'
+   +'document.querySelectorAll("h2,h3").forEach(function(hd){if(/TEAMWEAR/.test(hd.textContent)){var p=hd.parentElement;for(var i=0;i<4&&p;i++){if(/8\\s*MODELS/.test(p.textContent)){txt(p,"8 MODELS","3 MODELS");break;}p=p.parentElement;}}});'
+   +'}fix();[300,1000,2500].forEach(function(ms){setTimeout(fix,ms);});})();<'+"/script>";
+   h=h.replace("</body>",js+"</body>");
+  }
+  return h;
+ }catch{return html;}
+}
+const _fixLivePadel=padelHtml;
+padelHtml=function(html,path){return _fixLive(_fixLivePadel(html,path),path);};
+const _fixLiveBrand=brandHtml;
+brandHtml=function(html){return _fixLive(_fixLiveBrand(html),"/");};
