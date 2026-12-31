@@ -975,6 +975,12 @@ out=out.replace('data-xs="products-accessories.models.i1">10</i>','data-xs="prod
 out=out.replace('Accessories / 11 models','Accessories / 12 models')
 .replace('<dd>11</dd>','<dd>12</dd>')
 .replace('data-xs-i1="">11</i>','data-xs-i1="">12</i>');
+/* End Caps only in its own category (Asad 2026-12-31): never under
+   Bags/Balls/Grips/Wristbands/Keyrings. Card carries data-akm-item +
+   data-akm-subs="padel-end-caps" for the filter script; this guard
+   also hides it whenever another subcategory tab is selected. */
+const guard='<style>body:has([data-akm-sub-tab]:not([data-akm-sub-tab="*"]):not([data-akm-sub-tab="padel-end-caps"])[aria-pressed="true"]) article[data-akm-subs="padel-end-caps"]{display:none!important}</style>';
+if(!out.includes(guard))out=out.replace('</body>',guard+'</body>');
 return out;
 }catch{return html;}
 }
