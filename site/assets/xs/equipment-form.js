@@ -25,7 +25,7 @@
     var family = "hockey", buttons = form.querySelectorAll('[role="group"] button'), sending = false, attempt = { fp: "", key: "" };
     var specBox = mode === "quote" ? form.querySelectorAll("fieldset")[0].querySelectorAll("div[class*=_fields_]")[1] : null;
     var params = new URLSearchParams(location.search), pre = params.get("product");
-    if (pre && form.elements.product) form.elements.product.value = pre.slice(0, 120);
+    if (pre && form.elements.product) { var famIdx = pre.indexOf("padel") >= 0 ? 2 : pre.indexOf("teamwear") >= 0 ? 5 : pre.indexOf("accessories") >= 0 ? 4 : pre.indexOf("bags") >= 0 ? 3 : 0; family = FAMILIES[famIdx][0]; Array.prototype.forEach.call(buttons, function (x, j) { x.setAttribute("aria-pressed", j === famIdx ? "true" : "false"); }); if (specBox) specBox.innerHTML = spec(family); form.elements.product.value = pre.replace(/^product_/, "").replace(/^(padel_rackets|hockey_sticks|field_hockey_sticks|teamwear|accessories)_/, "").split("_").map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); }).join(" ").slice(0, 120); form.elements.product.placeholder = placeholder(family); }
     Array.prototype.forEach.call(buttons, function (b, i) {
       b.addEventListener("click", function () {
         family = FAMILIES[i][0];
