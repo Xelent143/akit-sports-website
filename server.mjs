@@ -612,7 +612,7 @@ const _audit5Brand=brandHtml;brandHtml=function(html){let h=_audit5Brand(html);i
 const _speedPadel=padelHtml;padelHtml=function(html,path){let h=_speedPadel(html,path);if(typeof h!=="string"||!MEDIA_BASE)return h;h=h.split('"/tenants/').join('"'+MEDIA_BASE+'/tenants/');h=h.split("'/tenants/").join("'"+MEDIA_BASE+"/tenants/");h=h.split('"/assets/app/').join('"'+MEDIA_BASE+'/');h=h.replace(/<img(?![^>]*\bdecoding=)/gi,'<img decoding="async"');const hero=MEDIA_BASE+'/tenants/starter/sportswear-matchday/a-hockey.webp';const home=path==='/'||path==='/index.html'||h.includes('Field Hockey Sticks &amp; Padel')||h.includes('Field Hockey Sticks & Padel');if(home&&h.includes(hero)){if(!h.includes('rel="preload" as="image"'))h=h.replace('</head>','<link rel="preload" as="image" fetchpriority="high" href="'+hero+'"></head>');h=h.replace(/<img([^>]*a-hockey\.webp[^>]*)>/i,function(m,a){return '<img'+a.replace(/\sloading="lazy"/i,' loading="eager"').replace(/\sfetchpriority="[^"]*"/i,'')+' fetchpriority="high">'});h=h.replace(/<img([^>]*a-padel\.webp[^>]*)>/i,function(m,a){return '<img'+a.replace(/\sloading="lazy"/i,' loading="eager"')+'>'});}return h;};
 import {brotliCompressSync,constants as _zlibConstants} from "node:zlib";
 import {createHash as _createHash} from "node:crypto";
-const _speedSend=send;const _brCache=new Map();send=function(res,status,body,headers){body=auditFix(body);headers=headers||{};try{const type=String(headers["content-type"]||"");const ae=String((res.req&&res.req.headers&&res.req.headers["accept-encoding"])||"");if(body&&status===200&&/\bbr\b/.test(ae)&&/text\/|javascript|json|xml|svg/.test(type)&&!headers["content-encoding"]){const buf=Buffer.isBuffer(body)?body:Buffer.from(String(body));if(buf.length>1024){const key=_createHash("sha1").update(buf).digest("hex");let out=_brCache.get(key);if(!out){out=brotliCompressSync(buf,{params:{[_zlibConstants.BROTLI_PARAM_QUALITY]:5}});if(_brCache.size>200)_brCache.clear();_brCache.set(key,out);}res.writeHead(status,Object.assign({},SECURITY,headers,{"content-encoding":"br","content-length":out.length,vary:"Accept-Encoding"}));return res.end(res.req&&res.req.method==="HEAD"?undefined:out);}}}catch(e){}return _speedSend(res,status,body,headers);};
+const _speedSend=send;const _brCache=new Map();send=function(res,status,body,headers){body=auditFix(body);body=auditFix(body);headers=headers||{};try{const type=String(headers["content-type"]||"");const ae=String((res.req&&res.req.headers&&res.req.headers["accept-encoding"])||"");if(body&&status===200&&/\bbr\b/.test(ae)&&/text\/|javascript|json|xml|svg/.test(type)&&!headers["content-encoding"]){const buf=Buffer.isBuffer(body)?body:Buffer.from(String(body));if(buf.length>1024){const key=_createHash("sha1").update(buf).digest("hex");let out=_brCache.get(key);if(!out){out=brotliCompressSync(buf,{params:{[_zlibConstants.BROTLI_PARAM_QUALITY]:5}});if(_brCache.size>200)_brCache.clear();_brCache.set(key,out);}res.writeHead(status,Object.assign({},SECURITY,headers,{"content-encoding":"br","content-length":out.length,vary:"Accept-Encoding"}));return res.end(res.req&&res.req.method==="HEAD"?undefined:out);}}}catch(e){}return _speedSend(res,status,body,headers);};
 
 
 /* Responsive images 2026-12-29: 768px mobile variant via /img/768/, desktop keeps the 1400px original in srcset. Originals are never modified. Any resize failure redirects to the original. Undo: revert this commit (backup branch backup-before-responsive-images-20261229 at 62bc508). */
@@ -844,7 +844,7 @@ _teeBackClean=await sharp(original).composite([{input:patch,left:440,top:34}]).w
 return _teeBackClean;
 }
 const _teeBackSend=send;
-send=function(res,status,body,headers){
+send=function(res,status,body,headers){body=auditFix(body);
 try{
 const req=res&&res.req;const url=req&&req.url?new URL(req.url,'http://local'):null;
 if(url&&url.pathname==='/assets/products/akit-padel-tech-tee-02-back.webp'&&(req.method==='GET'||req.method==='HEAD')){
@@ -911,7 +911,7 @@ return out;
 const _pbPadel=padelHtml;
 padelHtml=function(html,path){return _pbListing(_pbPadel(html,path),path);};
 const _pbSend=send;
-send=function(res,status,body,headers){
+send=function(res,status,body,headers){body=auditFix(body);
 try{
 const req=res&&res.req;const url=req&&req.url?new URL(req.url,'http://local'):null;
 if(url&&(req.method==='GET'||req.method==='HEAD')){
@@ -987,7 +987,7 @@ return out;
 const _ecPadel=padelHtml;
 padelHtml=function(html,path){return _ecListing(_ecPadel(html,path),path);};
 const _ecSend=send;
-send=function(res,status,body,headers){
+send=function(res,status,body,headers){body=auditFix(body);
 try{
 const req=res&&res.req;const url=req&&req.url?new URL(req.url,'http://local'):null;
 if(url&&url.pathname==='/products/accessories/padel-end-caps'&&(req.method==='GET'||req.method==='HEAD')){
